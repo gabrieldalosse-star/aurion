@@ -3,11 +3,12 @@ const compact = matchMedia('(max-width: 760px)');
 const desktopNav = nav, desktopSheet = saldos, desktopRender = render;
 let flow = 'daily', previousView = '', scrollYLedger = 0;
 Object.assign(paths, {
-  tags:'M3 4h9l9 9-8 8-10-10z M8 8h.01',
+  tags:'M4 4h16v13H4zM8 8h8M8 12h4M3 20h15',
+  reports:'M4 6h6M7 3v6M15 4l5 5M20 4l-5 5M4 17h6M15 15h6M15 19h6',
   menu:'M4 6h16M4 12h16M4 18h16',
   eye:'M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   add:'M12 4v16M4 12h16',
-  ledger:'M3 4h18v16H3z M3 9h18M9 9v11M3 14h18'
+  ledger:'M4 5h3m4 0h9M4 12h3m4 0h9M4 19h3m4 0h9'
 });
 const compactMoney = new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const figures = n=>compactMoney.format(n/100);
@@ -19,12 +20,17 @@ nav = function(){
   $('#nav').innerHTML=tab('home','Saldos','ledger')+tab('reports','Totais','reports')+
     `<button data-ref="add" aria-label="Adicionar movimentação">${icon('add')}</button>`+tab('tags','Tags','tags')+tab('settings','Menu','menu');
   const dated=['home','reports','horizon'].includes(page);
-  $('.header-actions').innerHTML=`<button aria-label="Mostrar ou ocultar valores" data-action="privacy">${icon('eye')}</button>
+  const calendar=`<button data-mobile="today" aria-label="Ir para hoje"><span class="cal-icon">${Number(today.slice(-2))}</span></button>`;
+  const grid=`<span class="balance-icon" aria-hidden="true">${'<i></i>'.repeat(9)}</span>`;
+  $('.header-actions').innerHTML=`${page==='home'?calendar:privacyControl()}
     ${dated?`<div class="month-switch"><button data-action="prev" aria-label="Mês anterior">‹</button>
-      <button data-mobile="month" aria-label="Escolher mês">${monthLabel(selectedMonth).replace(' de ',' ')}</button>
+      <button data-mobile="month" aria-label="Escolher mês">${shortMonth(selectedMonth)}</button>
       <button data-action="next" aria-label="Próximo mês">›</button></div>`:`<strong>aurion</strong>`}
-    <button data-page="${page==='horizon'?'home':'horizon'}" aria-label="${page==='horizon'?'Saldos':'Horizonte de saldos'}">${icon(page==='horizon'?'ledger':'horizon')}</button>`;
+    <button data-page="${page==='horizon'?'home':'horizon'}" aria-label="${page==='horizon'?'Saldos':'Horizonte de saldos'}">${page==='horizon'?icon('ledger'):grid}</button>`;
 };
+function privacyControl(){
+  return `<button aria-label="Mostrar ou ocultar valores" aria-pressed="${document.body.classList.contains('hidden-values')}" data-action="privacy">${icon('eye')}</button>`;
+}
 function mobileSheet(){
   const end=F.addMonth(selectedMonth+'-01',1), balances=forecastThrough(end);
   const days=new Date(+selectedMonth.slice(0,4),+selectedMonth.slice(5),0).getDate();
@@ -43,12 +49,12 @@ function mobileSheet(){
     rowsHTML+=`<div class="m-row ${date===today?'current':''}" data-date="${date}">
       <button class="m-date" data-day="${date}"><b>${i}</b><small>${date===today?'hoje':weekday}</small></button>
       <button data-cell="${date}" data-kind="${flow}" ${date<state.start?'disabled':''} aria-label="Adicionar ${kinds[flow].name} em ${dateLabel(date)}">
-      <span class="money">${val?figures(val):'—'}</span></button>
+      ${bubble(flow)}<span class="money">${val?figures(val):'—'}</span></button>
       <button data-day="${date}" class="m-balance ${status}" title="${({inactive:'Antes do saldo inicial',negative:'Saldo negativo',warning:'Abaixo da margem',safe:'Na margem ou acima'})[status]}"><span class="money">${balance===undefined?'—':figures(balance)}</span></button></div>`;
   }
   const final=balances.get(selectedMonth+'-'+days);
   return `<section class="mobile-sheet">
-    <div class="m-tools"><button data-mobile="today">Hoje</button><button data-action="forecast">Previsão <b class="money">${money(state.daily)}</b>/dia</button><button data-action="simulate">Simular</button></div>
+    <div class="m-tools">${privacyControl()}<button data-action="forecast">Previsão <b class="money">${money(state.daily)}</b>/dia</button><button data-action="simulate">Simular</button></div>
     ${sheetTag?`<button class="tag-reset" data-tag="">${esc(sheetTag)} · saldos sem filtro ×</button>`:''}
     <div class="m-row m-heading"><span>Dia</span><label>${bubble(flow)}<select id="flow" aria-label="Tipo de movimentação">${Object.entries(flowLabels).map(([key,name])=>`<option value="${key}" ${key===flow?'selected':''}>${name}</option>`).join('')}</select></label><span>Saldo (R$)</span></div>
     <div class="m-scroll">${rowsHTML}<p>Toque no dia para ver os detalhes ou na coluna do meio para lançar um valor. A previsão diária é adicional.</p><p>Verde indica saldo na margem ou acima dela. Amarelo indica saldo abaixo da margem e vermelho, saldo negativo.</p><button data-action="start">Início · ${state.start.split('-').reverse().join('/')}</button></div>

@@ -131,3 +131,108 @@
 @media(max-width:365px){.reference-ui .m-heading select{padding-left:0}.m-heading label i{display:none}}
 }
 @media(min-width:761px){.daily-tabs small{display:none}}
+
+/* Movement icons and compact navigation */
+.type-bubble svg{display:block;width:78%;height:78%;color:white}
+.type-income svg{transform:rotate(180deg)}
+@media screen and (max-width:760px){
+.reference-ui #nav button{font-weight:500;text-transform:lowercase;font-size:12px}
+.reference-ui #nav button.active{color:#e64c10;font-weight:650}
+.reference-ui.dark #nav button.active{color:#ff986d}
+.reference-ui #nav button.active:before{display:block;inset:-5px 10% auto;height:3px;width:auto;border-radius:3px;background:#ff5819}
+.reference-ui #nav [data-ref=add]{background:#131315;width:46px;height:46px;box-shadow:none}
+.reference-ui #nav [data-ref=add] svg{width:25px;height:25px;stroke-width:1.5}
+.reference-ui .month-switch button:nth-child(2){min-width:88px;font-size:18px;text-transform:lowercase}
+.reference-ui .m-tools [data-action=privacy]{display:grid;place-items:center;width:44px}
+.reference-ui .m-tools svg{width:20px;height:20px}
+.cal-icon{font:700 12px/19px system-ui;background:#f2f2f4;border-radius:4px;border-top:5px solid #ff5c1e;width:23px;color:#202023;position:relative}
+.cal-icon:before,.cal-icon:after{content:'';position:absolute;top:-8px;width:3px;height:6px;background:#182425;border-radius:4px;left:4px}
+.cal-icon:after{left:auto;right:4px}
+.balance-icon{display:grid;gap:1.5px;grid-template-columns:repeat(3,7px);transform:rotate(-7deg)}
+.balance-icon i{height:7px;background:#85cb80;border-radius:1px}
+.balance-icon i:nth-child(-n+3){background:#b9efc4}
+.balance-icon i:nth-child(4),.balance-icon i:nth-child(5){background:#ff938d}
+.balance-icon i:nth-child(7){background:#ffcd7e}
+.m-row button[data-cell]{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.m-row button[data-cell] .type-bubble{flex:none}
+.m-row button[data-cell] .money{min-width:0}
+.reference-ui .m-row button[data-cell]{padding-right:2.7vw}
+.reference-ui .m-row button.m-date{min-height:44px}
+.reference-ui .m-row.current{background:#161618}
+.m-heading label{border:1px solid var(--line);border-radius:20px;padding:0 4px}
+.m-heading label i{left:7px}
+.reference-ui .m-heading select{height:36px;min-height:36px;font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+.reference-ui #nav [data-ref=add]{transition:transform .16s}
+.reference-ui #nav [data-ref=add]:active{transform:scale(.9) rotate(45deg)}
+}
+
+/* Transaction sheets */
+#dialog:has(.movement),#dialog:has(.add-types){width:min(100%,440px);padding:0;background:var(--panel);color:var(--ink);max-height:92dvh;overflow:auto;scroll-padding-block:64px 90px}
+#dialog:has(.movement) .dialog-head,#dialog:has(.add-types) .dialog-head{display:flex;align-items:center;gap:6px;padding:8px 12px;position:sticky;top:0;background:var(--panel);z-index:2;border-bottom:1px solid var(--line)}
+#dialog:has(.movement) .dialog-head h2,#dialog:has(.add-types) .dialog-head h2{margin:0;flex:1;font:650 17px/1.3 system-ui;text-align:center;text-transform:lowercase;letter-spacing:-.5px}
+#dialog:has(.add-types) h2,#dialog:has(.movement) h2:first-child{padding-left:44px}
+#dialog .dialog-head .entry-back,#dialog:has(.movement) .dialog-head button,#dialog:has(.add-types) .dialog-head button{height:44px;width:44px;padding:0;border:0;background:none;color:var(--ink);font-size:25px}
+#dialog .add-types{padding:4px 20px calc(16px + env(safe-area-inset-bottom))}
+#dialog .add-types button{border:none;border-bottom:1px solid var(--line);padding:15px 0;gap:14px;background:none;color:inherit}
+#dialog .add-types button:last-child{border:0}
+#dialog .add-types button>svg{color:var(--muted)}
+#dialog .add-types button span{font:600 16px system-ui;letter-spacing:-.35px}
+#dialog .add-types small{display:block;font:400 13px system-ui;letter-spacing:0;margin-top:3px;color:var(--muted)}
+#dialog .add-types i,#dialog .cashbox i{width:33px;height:33px;font:800 18px system-ui}
+#dialog .form-actions[hidden]{display:none}
+#dialog .movement{padding:4px 21px 0;font:14px system-ui}
+#dialog .movement .field{display:flex;flex-direction:column;gap:0;margin:10px 0 6px;min-width:0}
+#dialog .movement .field[hidden]{display:none}
+#dialog .movement .field label{color:var(--muted);font-size:13px}
+#dialog .movement input,#dialog .movement select{font:400 16px system-ui;color:var(--ink);border-bottom:1px solid var(--line);height:44px;min-width:0;width:100%;padding:4px 0;margin:0}
+#dialog .movement .cashbox{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+#dialog .cashbox .field{flex:1;margin:0}
+#dialog .cashbox label{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+#dialog .cashbox span{font-size:23px;font-weight:500;color:var(--muted)}
+#dialog .cashbox input{font:650 clamp(23px,7vw,32px) system-ui;letter-spacing:-1px;border:0}
+#dialog .cashbox input::placeholder{color:#adb1b4}
+.movement-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.movement-pair.limits:has(.field:not([hidden]):only-of-type){grid-template-columns:1fr}
+.mode-switch{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:2px;margin:14px 0 4px}
+#dialog .mode-switch button{flex:1;padding:0 2px;min-height:42px;font:550 13px system-ui;color:var(--muted);background:none;border:0;border-radius:11px}
+#dialog .mode-switch [aria-pressed=true]{color:var(--ink);background:var(--panel);box-shadow:0 1px 5px #0002}
+.terms-preview:not(:empty){padding:9px 10px;font-size:13px;line-height:1.5;border-left:3px solid var(--kind);background:var(--soft);border-radius:4px;margin:10px 0;overflow-wrap:anywhere}
+.tag-choices{display:flex;overflow:auto;scrollbar-width:none;gap:6px;padding:3px 0 7px}
+#dialog .tag-choices button{background:var(--soft);border:0;color:var(--ink);font:500 13px system-ui;white-space:nowrap;min-height:38px;border-radius:22px;padding:0 14px}
+#dialog:has(.movement) .form-actions{padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:var(--panel);margin:4px 0 0;border-top:1px solid var(--line)}
+#dialog:has(.movement) .form-actions button[type=submit]{background:#151516!important;color:#fff;min-height:48px;font:600 15px system-ui;border-radius:28px}
+#dialog:has(.movement) .form-actions button[type=button]{display:none}
+#dialog:has(.movement) #form-message{margin:8px 18px}
+@media screen and (max-width:760px){
+#dialog:has(.movement),#dialog:has(.add-types){border-radius:24px 24px 0 0;margin:auto auto 0}
+}
+@media(prefers-reduced-motion:no-preference){
+#dialog[open]:has(.add-types),#day-detail[open]{animation:riseSheet .24s cubic-bezier(.21,.74,.22,1)}
+#dialog[open]:has(.movement) #dialog-content{animation:slideEntry .21s cubic-bezier(.22,.71,.35,1)}
+#dialog[open]::backdrop{animation:shadeSheet .18s ease-out}
+#dialog .add-types button{animation:slideEntry .19s both;animation-delay:calc(var(--step,0)*24ms)}
+#dialog .add-types button:nth-child(2){--step:1}
+#dialog .add-types button:nth-child(3){--step:2}
+#dialog .add-types button:nth-child(4){--step:3}
+#dialog .add-types button:nth-child(5){--step:4}
+#dialog .limits .field:not([hidden]){animation:slideEntry .18s ease-out}
+@keyframes riseSheet{from{transform:translateY(75%);opacity:.2}}
+@keyframes slideEntry{from{transform:translateX(14px);opacity:0}}
+@keyframes shadeSheet{from{opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){.reference-ui *{transition:none!important;animation:none!important}}
+#dialog .movement-pair.limits>.field:not([hidden]):last-child{grid-column:1/-1}
+@media screen and (max-width:360px){
+#dialog .movement{padding-inline:15px}
+#dialog .movement-pair{gap:8px}
+#dialog .movement-pair.limits{grid-template-columns:1fr}
+#dialog .movement .cashbox input{font-size:21px;letter-spacing:-.7px}
+}
+@media(prefers-reduced-motion:no-preference){
+@supports (transition-behavior:allow-discrete){
+#dialog:has(.movement),#dialog:has(.add-types){transition:opacity .14s,transform .16s,display .16s allow-discrete,overlay .16s allow-discrete}
+#dialog:not([open]):is(:has(.movement),:has(.add-types)){opacity:0;transform:translateY(35px);pointer-events:none}
+}
+}
