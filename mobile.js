@@ -1,7 +1,7 @@
 // Compact views share the ledger, transaction forms and storage with desktop.
 const compact = matchMedia('(max-width: 760px)');
 const desktopNav = nav, desktopSheet = saldos, desktopRender = render;
-let flow = 'daily', previousView = '', scrollYLedger = 0;
+let flow = 'all', previousView = '', scrollYLedger = 0;
 Object.assign(paths, {
   tags:'M4 4h16v13H4zM8 8h8M8 12h4M3 20h15',
   reports:'M4 6h6M7 3v6M15 4l5 5M20 4l-5 5M4 17h6M15 15h6M15 19h6',
@@ -12,7 +12,7 @@ Object.assign(paths, {
 });
 const compactMoney = new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const figures = n=>compactMoney.format(n/100);
-const flowLabels = {daily:'Diários',income:'Entradas',expense:'Saídas',saving:'Economias',card:'Cartão'};
+const flowLabels = {all:'Todas',daily:'Diários',income:'Entradas',expense:'Saídas',saving:'Economias',card:'Cartão'};
 nav = function(){
   desktopNav();
   if(!compact.matches)return;
@@ -36,29 +36,31 @@ function mobileSheet(){
   const days=new Date(+selectedMonth.slice(0,4),+selectedMonth.slice(5),0).getDate();
   const amounts=new Map();
   for(const t of monthEntries()){
-    if(kindOf(t)===flow&&(!sheetTag||t.category===sheetTag))
-      amounts.set(t.due,(amounts.get(t.due)||0)+t.amount);
+    if(!sheetTag||entryTags(t).includes(sheetTag))
+      amounts.set(t.due+kindOf(t),(amounts.get(t.due+kindOf(t))||0)+t.amount);
   }
   let total=0, rowsHTML='';
   for(let i=1;i<=days;i++){
     const date=selectedMonth+'-'+String(i).padStart(2,'0'), balance=balances.get(date);
-    const val=(amounts.get(date)||0)+(flow==='daily'&&date>=today&&!sheetTag?state.daily:0);
+const cells=(flow==='all'?Object.keys(kinds):[flow]).map(k=>{
+      const val=(amounts.get(date+k)||0)+(k==='daily'&&date>=today&&!sheetTag?state.daily:0);
+      total+=val;
+      return `<button data-cell="${date}" data-kind="${k}" ${date<state.start?'disabled':''} aria-label="Adicionar ${kinds[k].name} em ${dateLabel(date)}">${bubble(k)}<span class="money">${val?figures(val):'—'}</span></button>`;
+    }).join('');
     const weekday=['dom','seg','ter','qua','qui','sex','sáb'][F.parse(date).getDay()];
     const status=balance===undefined?'inactive':balance<0?'negative':balance<state.reserve?'warning':'safe';
-    total+=val;
     rowsHTML+=`<div class="m-row ${date===today?'current':''}" data-date="${date}">
       <button class="m-date" data-day="${date}"><b>${i}</b><small>${date===today?'hoje':weekday}</small></button>
-      <button data-cell="${date}" data-kind="${flow}" ${date<state.start?'disabled':''} aria-label="Adicionar ${kinds[flow].name} em ${dateLabel(date)}">
-      ${bubble(flow)}<span class="money">${val?figures(val):'—'}</span></button>
+      <div class="flow-cells">${cells}</div>
       <button data-day="${date}" class="m-balance ${status}" title="${({inactive:'Antes do saldo inicial',negative:'Saldo negativo',warning:'Abaixo da margem',safe:'Na margem ou acima'})[status]}"><span class="money">${balance===undefined?'—':figures(balance)}</span></button></div>`;
   }
   const final=balances.get(selectedMonth+'-'+days);
   return `<section class="mobile-sheet">
     <div class="m-tools">${privacyControl()}<button data-action="forecast">Previsão <b class="money">${money(state.daily)}</b>/dia</button><button data-action="simulate">Simular</button></div>
     ${sheetTag?`<button class="tag-reset" data-tag="">${esc(sheetTag)} · saldos sem filtro ×</button>`:''}
-    <div class="m-row m-heading"><span>Dia</span><label>${bubble(flow)}<select id="flow" aria-label="Tipo de movimentação">${Object.entries(flowLabels).map(([key,name])=>`<option value="${key}" ${key===flow?'selected':''}>${name}</option>`).join('')}</select></label><span>Saldo (R$)</span></div>
+    <div class="m-row m-heading"><span>Dia</span><label>${flow==='all'?'':bubble(flow)}<select id="flow" aria-label="Tipo de movimentação">${Object.entries(flowLabels).map(([key,name])=>`<option value="${key}" ${key===flow?'selected':''}>${name}</option>`).join('')}</select></label><span>Saldo (R$)</span></div>
     <div class="m-scroll">${rowsHTML}<p>Toque no dia para ver os detalhes ou na coluna do meio para lançar um valor. A previsão diária é adicional.</p><p>Verde indica saldo na margem ou acima dela. Amarelo indica saldo abaixo da margem e vermelho, saldo negativo.</p><button data-action="start">Início · ${state.start.split('-').reverse().join('/')}</button></div>
-    <div class="m-row m-total"><span>Mês</span><b class="money">${figures(total)}</b><b class="money">${final===undefined?'—':figures(final)}</b></div>
+    <div class="m-row m-total"><span>Mês</span><b class="money">${flow==='all'?'Saldo final':figures(total)}</b><b class="money">${final===undefined?'—':figures(final)}</b></div>
     </section>`;
 }
 saldos = ()=>compact.matches?mobileSheet():desktopSheet();
@@ -105,9 +107,24 @@ document.addEventListener('click',e=>{
     modal('Escolher mês',field('month','Mês','month',selectedMonth,'required min="1900-01" max="2199-12"'),'Ver mês');
     handler=d=>{if(!/^(19|20|21)[0-9]{2}-(0[1-9]|1[0-2])$/.test(d.month))throw Error('Use o formato AAAA-MM.');selectedMonth=d.month;dayOpen=false;return true};
   }
-  if(b.dataset.tag){const first=state.entries.find(t=>t.category===b.dataset.tag);if(first){flow=kindOf(first);render()}}
+  if(b.dataset.tag!==undefined){flow='all';render()}
   if(b.dataset.action==='privacy')b.setAttribute('aria-pressed',document.body.classList.contains('hidden-values'));
 });
 compact.addEventListener('change',()=>render());
 new MutationObserver(()=>{if(!document.body.classList.contains('auth-locked'))centerDay(today)}).observe($('#auth-gate'),{attributes:true,attributeFilter:['hidden']});
 render();
+
+function refreshDate(){
+  const date=F.iso(new Date());
+  if(today===date)return;
+  today=date;
+  month=date.slice(0,7);
+  render();
+}
+document.addEventListener('visibilitychange',refreshDate);
+function nextDay(){
+  const midnight=new Date();
+  midnight.setHours(24,0,0,0);
+  setTimeout(()=>{refreshDate();nextDay()},Math.max(100,midnight-Date.now()+50));
+}
+nextDay();

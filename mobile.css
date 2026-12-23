@@ -236,3 +236,15 @@
 #dialog:not([open]):is(:has(.movement),:has(.add-types)){opacity:0;transform:translateY(35px);pointer-events:none}
 }
 }
+
+.flow-cells{display:grid;min-width:0}
+.reference-ui .m-row .flow-cells button{min-height:44px;width:100%;font-variant-numeric:tabular-nums}
+.flow-cells button+button{border-top:1px solid var(--line)!important}
+#budget-items>div{display:grid;grid-template-columns:1.2fr 1fr 40px;gap:6px;margin:8px 0}
+#budget-items input,#tag-search{width:100%;border-radius:10px;padding:8px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+#budget-add,.year-controls button{color:var(--accent);background:var(--soft);padding:12px;border-radius:12px}
+.budget-summary{display:block;padding:16px 0;font-size:17px;font-weight:600}
+.annual{display:grid;grid-template-columns:auto 1fr 1fr;gap:12px;text-align:right;font-variant-numeric:tabular-nums}
+.annual>*:nth-child(3n+1){text-align:left}
+.year-controls{display:flex;justify-content:space-between}
+.reference-ui .tags-list button small.money{white-space:nowrap;font-size:14px;color:var(--ink)}
