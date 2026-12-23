@@ -1,0 +1,107 @@
+// Compact views share the ledger, transaction forms and storage with desktop.
+const compact = matchMedia('(max-width: 760px)');
+const desktopNav = nav, desktopSheet = saldos, desktopRender = render;
+let flow = 'daily', previousView = '', scrollYLedger = 0;
+Object.assign(paths, {
+  tags:'M3 4h9l9 9-8 8-10-10z M8 8h.01',
+  menu:'M4 6h16M4 12h16M4 18h16',
+  eye:'M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  add:'M12 4v16M4 12h16',
+  ledger:'M3 4h18v16H3z M3 9h18M9 9v11M3 14h18'
+});
+const compactMoney = new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const figures = n=>compactMoney.format(n/100);
+const flowLabels = {daily:'Diários',income:'Entradas',expense:'Saídas',saving:'Economias',card:'Cartão'};
+nav = function(){
+  desktopNav();
+  if(!compact.matches)return;
+  const tab=(id,label,glyph)=>`<button data-page="${id}" ${page===id?'aria-current="page" class="active"':''}>${icon(glyph)}${label}</button>`;
+  $('#nav').innerHTML=tab('home','Saldos','ledger')+tab('reports','Totais','reports')+
+    `<button data-ref="add" aria-label="Adicionar movimentação">${icon('add')}</button>`+tab('tags','Tags','tags')+tab('settings','Menu','menu');
+  const dated=['home','reports','horizon'].includes(page);
+  $('.header-actions').innerHTML=`<button aria-label="Mostrar ou ocultar valores" data-action="privacy">${icon('eye')}</button>
+    ${dated?`<div class="month-switch"><button data-action="prev" aria-label="Mês anterior">‹</button>
+      <button data-mobile="month" aria-label="Escolher mês">${monthLabel(selectedMonth).replace(' de ',' ')}</button>
+      <button data-action="next" aria-label="Próximo mês">›</button></div>`:`<strong>aurion</strong>`}
+    <button data-page="${page==='horizon'?'home':'horizon'}" aria-label="${page==='horizon'?'Saldos':'Horizonte de saldos'}">${icon(page==='horizon'?'ledger':'horizon')}</button>`;
+};
+function mobileSheet(){
+  const end=F.addMonth(selectedMonth+'-01',1), balances=forecastThrough(end);
+  const days=new Date(+selectedMonth.slice(0,4),+selectedMonth.slice(5),0).getDate();
+  const amounts=new Map();
+  for(const t of monthEntries()){
+    if(kindOf(t)===flow&&(!sheetTag||t.category===sheetTag))
+      amounts.set(t.due,(amounts.get(t.due)||0)+t.amount);
+  }
+  let total=0, rowsHTML='';
+  for(let i=1;i<=days;i++){
+    const date=selectedMonth+'-'+String(i).padStart(2,'0'), balance=balances.get(date);
+    const val=(amounts.get(date)||0)+(flow==='daily'&&date>=today&&!sheetTag?state.daily:0);
+    const weekday=['dom','seg','ter','qua','qui','sex','sáb'][F.parse(date).getDay()];
+    const status=balance===undefined?'inactive':balance<0?'negative':balance<state.reserve?'warning':'safe';
+    total+=val;
+    rowsHTML+=`<div class="m-row ${date===today?'current':''}" data-date="${date}">
+      <button class="m-date" data-day="${date}"><b>${i}</b><small>${date===today?'hoje':weekday}</small></button>
+      <button data-cell="${date}" data-kind="${flow}" ${date<state.start?'disabled':''} aria-label="Adicionar ${kinds[flow].name} em ${dateLabel(date)}">
+      <span class="money">${val?figures(val):'—'}</span></button>
+      <button data-day="${date}" class="m-balance ${status}" title="${({inactive:'Antes do saldo inicial',negative:'Saldo negativo',warning:'Abaixo da margem',safe:'Na margem ou acima'})[status]}"><span class="money">${balance===undefined?'—':figures(balance)}</span></button></div>`;
+  }
+  const final=balances.get(selectedMonth+'-'+days);
+  return `<section class="mobile-sheet">
+    <div class="m-tools"><button data-mobile="today">Hoje</button><button data-action="forecast">Previsão <b class="money">${money(state.daily)}</b>/dia</button><button data-action="simulate">Simular</button></div>
+    ${sheetTag?`<button class="tag-reset" data-tag="">${esc(sheetTag)} · saldos sem filtro ×</button>`:''}
+    <div class="m-row m-heading"><span>Dia</span><label>${bubble(flow)}<select id="flow" aria-label="Tipo de movimentação">${Object.entries(flowLabels).map(([key,name])=>`<option value="${key}" ${key===flow?'selected':''}>${name}</option>`).join('')}</select></label><span>Saldo (R$)</span></div>
+    <div class="m-scroll">${rowsHTML}<p>Toque no dia para ver os detalhes ou na coluna do meio para lançar um valor. A previsão diária é adicional.</p><p>Verde indica saldo na margem ou acima dela. Amarelo indica saldo abaixo da margem e vermelho, saldo negativo.</p><button data-action="start">Início · ${state.start.split('-').reverse().join('/')}</button></div>
+    <div class="m-row m-total"><span>Mês</span><b class="money">${figures(total)}</b><b class="money">${final===undefined?'—':figures(final)}</b></div>
+    </section>`;
+}
+saldos = ()=>compact.matches?mobileSheet():desktopSheet();
+const detail=document.createElement('dialog');
+detail.id='day-detail';
+document.body.append(detail);
+detail.addEventListener('cancel',e=>{e.preventDefault();dayOpen=false;render()});
+detail.addEventListener('click',e=>{if(e.target===detail){dayOpen=false;render()}});
+render = function(){
+  const key=page+selectedMonth, same=key===previousView;
+  scrollYLedger=same?($('.m-scroll')?.scrollTop||0):0;
+  previousView=key;
+  document.body.classList.toggle('in-menu',page==='settings');
+  desktopRender();
+  if(compact.matches&&page==='horizon'&&simulation){
+    const panel=$('#app .panel');
+    if(panel){$('.heatmap-scroll').before(panel);window.scrollTo(0,0)}
+  }
+  const list=$('.m-scroll');
+  if(list){
+    if(same)list.scrollTop=scrollYLedger;
+    else if(selectedMonth===month)centerDay(today);
+  }
+  if(compact.matches&&page==='home'&&dayOpen){
+    detail.innerHTML=dayPanel();
+    if(!detail.open)detail.showModal();
+    if(!same)centerDay(chosenDay);
+  }else if(detail.open)detail.close();
+};
+function centerDay(date){
+  const list=$('.m-scroll'), row=list?.querySelector(`[data-date="${date}"]`);
+  if(row)list.scrollTop=row.offsetTop-(list.clientHeight-row.offsetHeight)/2;
+}
+document.addEventListener('change',e=>{
+  if(e.target.id==='flow'){flow=e.target.value;render()}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.dataset.mobile==='today'){
+    selectedMonth=month;chosenDay=today;dayOpen=false;render();centerDay(today);
+  }
+  if(b.dataset.mobile==='month'){
+    modal('Escolher mês',field('month','Mês','month',selectedMonth,'required min="1900-01" max="2199-12"'),'Ver mês');
+    handler=d=>{if(!/^(19|20|21)[0-9]{2}-(0[1-9]|1[0-2])$/.test(d.month))throw Error('Use o formato AAAA-MM.');selectedMonth=d.month;dayOpen=false;return true};
+  }
+  if(b.dataset.tag){const first=state.entries.find(t=>t.category===b.dataset.tag);if(first){flow=kindOf(first);render()}}
+  if(b.dataset.action==='privacy')b.setAttribute('aria-pressed',document.body.classList.contains('hidden-values'));
+});
+compact.addEventListener('change',()=>render());
+new MutationObserver(()=>{if(!document.body.classList.contains('auth-locked'))centerDay(today)}).observe($('#auth-gate'),{attributes:true,attributeFilter:['hidden']});
+render();
