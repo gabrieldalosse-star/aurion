@@ -68,6 +68,7 @@
     const index=restore?Math.round(prev.scrollLeft/prev.clientWidth):0;
     const offsets=restore?Array.from(prev.querySelectorAll('.horizon-trio'),g=>g.scrollTop):[];
     renderLedger();
+    if(compact.matches&&page==='horizon')bindHorizonTouch($('.heatmap-scroll'));
     if(restore){
       const next=$('.heatmap-scroll');
       next.scrollLeft=index*next.clientWidth;
@@ -77,12 +78,20 @@
   nav=function(){
     originalNav();
     document.body.classList.toggle('view-horizon',page==='horizon');
+    const grid=$(compact.matches?'.header-actions .balance-icon':'#nav .mini-grid');
+    if(grid){
+      const days=Array.from({length:9},(_,i)=>F.repeatDate(today,'daily',i));
+      const balances=forecastThrough(days[8]);
+      grid.querySelectorAll('i').forEach((tile,i)=>tile.dataset.band=balanceBand(balances.get(days[i])));
+      const lows=days.filter(d=>balances.get(d)<state.reserve).length;
+      grid.parentElement.setAttribute('aria-label','Horizonte de saldos. '+lows+' de 9 dias abaixo da margem');
+    }
     if(!compact.matches)return;
     if(page==='horizon'){
       $('.header-actions').innerHTML=`<button data-page="home" aria-label="Saldos">${back}</button><button class="horizon-title" aria-label="Horizonte de saldos, legenda e opções" data-horizon-guide>horizonte de saldos</button><button data-horizon-add aria-label="Adicionar movimentação">${icon('add')}</button>`;
     }
     const monthButton=$('[data-mobile="month"]');
-    if(page==='reports'){
+    if(page==='reports'||page==='tags'){
       $('.header-actions [data-action=privacy]').outerHTML='<button data-mobile="today" aria-label="Ir para hoje"><span class="cal-icon">'+Number(today.slice(-2))+'</span></button>';
     }
     if(monthButton){
@@ -114,7 +123,7 @@
       html+=`<div class="m-row ${date===today?'current':''} ${[0,6].includes(F.parse(date).getDay())?'weekend':''}" data-date="${date}">
         <button class="m-date" data-day="${date}" aria-label="Detalhes de ${dateLabel(date)}">${i}</button>
         <div class="flow-cells">${cells}</div>
-        <button data-day="${date}" class="m-balance ${tone}"><span class="sr-ledger">Saldo em ${dateLabel(date)}</span><span class="money">${balance===undefined?'—':money(balance)}</span></button></div>`;
+        <button data-day="${date}" data-band="${balanceBand(balance)}" class="m-balance ${tone}"><span class="sr-ledger">Saldo em ${dateLabel(date)}</span><span class="money">${balance===undefined?'—':money(balance)}</span></button></div>`;
     }
     return `<section class="mobile-sheet ${flow==='all'?'show-all':''}">
       ${sheetTag?`<button class="tag-reset" data-tag="">${esc(sheetTag)} · saldos sem filtro ×</button>`:''}
@@ -123,17 +132,20 @@
   };
   dayPanel=function(){
     if(!compact.matches)return desktopDay();
-    const all=F.occurrences(state,chosenDay).filter(t=>t.due===chosenDay&&(dayFlow==='all'||kindOf(t)===dayFlow));
+    const all=F.occurrences(state,chosenDay).filter(t=>t.due===chosenDay&&(!sheetTag||entryTags(t).includes(sheetTag))&&(dayFlow==='all'||kindOf(t)===dayFlow));
     const plus=`<button data-add-day aria-label="Adicionar ${dayFlow==='all'?'movimentação':kinds[dayFlow].name}">${icon('add')}</button>`;
     return `<section class="day-panel">
       <div class="day-head"><button data-ref="close-day" aria-label="Fechar detalhes">${back}</button>
         <div class="month-switch"><button data-ref="day-prev" aria-label="Dia anterior">${arrow(-1)}</button><b>${shortDate(chosenDay)}</b><button data-ref="day-next" aria-label="Próximo dia">${arrow(1)}</button></div>${plus}</div>
       <div class="day-filter">${filter(dayFlow,'day-flow')}</div>
-      ${all.length?all.map(t=>`<div class="day-entry"><div>${bubble(kindOf(t))}<b>${esc(t.label)}</b><span class="money">${money(t.amount)}</span></div>
-        <small>${esc(entryTags(t).join(', ')||'sem tag')}${repetitionLabel(t)} · ${t.paid?'concluído':'previsto'}</small>
-        <div class="day-entry-actions"><button data-edit="${esc(t.id)}">editar</button><button data-paid="${esc(t.key)}">${t.paid?'marcar pendente':'concluir'}</button><button data-delete="${esc(t.id)}">excluir</button></div></div>`).join(''):
+      ${all.length?all.map(t=>`<div class="day-entry">
+       <button type="button" data-inspect="${esc(t.key)}">
+        <b>${bubble(kindOf(t))}${esc(t.name)}</b><span class="money">${money(t.amount)}</span>
+        <small>${shortDate(chosenDay)}${t.paid?' · concluído':''}</small><small>${repeatCaption(t)}</small>
+        ${t.category?'<span class="row-chips">'+tagChips(t)+'</span>':''}
+       </button></div>`).join(''):
         `<div class="day-empty">${plus}<p>sem movimentações por aqui.<br>toque no + para adicionar.</p></div>`}
-      ${(dayFlow==='daily'||dayFlow==='all')&&chosenDay>=today&&state.daily?`<div class="day-note">Previsão adicional <b class="money">${money(state.daily)}</b><button data-action="forecast">editar previsão</button></div>`:''}
+      ${(dayFlow==='daily'||dayFlow==='all')&&!sheetTag&&chosenDay>=today&&state.daily?`<div class="day-note">Previsão adicional <b class="money">${money(state.daily)}</b><button data-action="forecast">editar previsão</button></div>`:''}
     </section>`;
   };
   detail.setAttribute('aria-label','Movimentações do dia');

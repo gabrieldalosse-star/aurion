@@ -1,5 +1,6 @@
 // One editor for all widths. Keep changes in the draft until final confirmation.
 const entryIcons={
+ account:'M3 5h18v14H3zM3 10h18M6 15h4',
  pen:'M4 17 16 5l3 3L7 20H4z M18 3l3 3', date:'M4 5h16v16H4z M4 9h16 M8 3v4 M16 3v4 M9 13h3v3H9z',
  repeat:'M10 20H4V5h15v5M4 9h15M8 3v4M16 3v4M14 14a5 5 0 1 1-1 5M14 11v4h4',
  end:'M12 7a7 7 0 1 1-7 7 M15 3l-4 4 4 4',tag:'M4 6h12l5 6-5 6H4z',
@@ -28,14 +29,14 @@ function entrySheet(title,body,choose){
  };
  q.showModal();return q;
 }
-function addPicker(date=dayOpen?chosenDay:selectedMonth===month?today:selectedMonth+'-01'){
+function addPicker(date=dayOpen?chosenDay:selectedMonth===month?today:selectedMonth+'-01',presetTag=sheetTag){
  modal('adicionar',`<section class="e-picker">${entryHeader('adicionar',entryButton('help',ei('help'),'Ajuda'))}<div class="e-options">${movementOptions()}</div></section>`);
  handler=()=>false;
  $('.e-picker').onclick=e=>{
   const a=e.target.closest('[data-editor]')?.dataset.editor;
   if(a==='close')$('#dialog').close();
   else if(a==='help')entrySheet('como adicionar','<p>Escolha o tipo e digite o valor em centavos. Para parcelar, informe o total. Para repetir, informe o valor de cada lançamento.</p>');
-  else if(Object.hasOwn(movementNames,a))referenceEntry(a,date);
+  else if(Object.hasOwn(movementNames,a))referenceEntry(a,date,undefined,null,presetTag);
  };
 }
 function entryCalendar(value,min,done){
@@ -62,10 +63,10 @@ function entryCalendar(value,min,done){
 }
 const editorModes={monthly:'mensalmente',weekly:'semanalmente',daily:'diariamente',installments:'parcelado'};
 const editorLimits={open:'a perder de vista',times:'número de repetições',date:'até uma data'};
-function referenceEntry(kind,date=chosenDay,id,draft=null){
+function referenceEntry(kind,date=chosenDay,id,draft=null,presetTag=sheetTag){
  const original=state.entries.find(x=>x.id===id);
  if(id&&!original){toast('Movimentação indisponível.');return}
- const t=draft||{...(original||{name:'',date,repeat:'once',account:state.accounts[0].id,category:sheetTag||''}),amount:original?figures(original.amount):'',colors:state.tagColors||[]};
+ const t=draft||{...(original||{name:'',date,repeat:'once',account:state.accounts[0].id,category:presetTag||''}),amount:original?figures(original.amount):'',colors:state.tagColors||[]};
  if(kind==='card'&&!state.cards.length){
    card();const storeCard=handler;
    handler=d=>{if(storeCard(d))referenceEntry(kind,date,id,t);return false};
@@ -76,7 +77,7 @@ function referenceEntry(kind,date=chosenDay,id,draft=null){
  t.schedule??=exact?'times':t.until?'date':'open';
  t.times??=exact?cycles:2;
  if(t.repeat!=='installments')t.count=2;
- const title=id?'salvar alterações':'adicionar '+movementNames[kind];
+ const title=(id?'salvar ':'adicionar ')+movementNames[kind];
  const options=(items,val)=>items.map(x=>`<option value="${esc(x.id)}" ${val===x.id?'selected':''}>${esc(x.name)}</option>`).join('');
  modal(title,`<section class="e-entry" style="--accent:${kinds[kind].color}">
   <label class="e-value">R$<input id="f-amount" name="amount" aria-label="Valor" type="text" inputmode="numeric" autocomplete="off" value="${esc(t.amount)}" placeholder="0,00"></label>
@@ -86,13 +87,14 @@ function referenceEntry(kind,date=chosenDay,id,draft=null){
    ${entryButton('date',ei('date')+'data<span></span>'+ei('down'))}
    <div class="e-terms"></div>
    ${entryButton('tags',ei('tag')+'tags<span></span>'+ei('down'))}
-   <label ${state.accounts.length===1?'hidden':''}>conta<select name="account">${options(state.accounts,t.account)}</select></label>
-   ${kind==='card'?`<label>cartão<select name="card">${options(state.cards,t.card)}</select></label>`:''}
+   <label ${state.accounts.length===1?'hidden':''}>${ei('account')}conta<select name="account">${options(state.accounts,t.account)}</select></label>
+   ${kind==='card'?`<label>${ei('account')}cartão<select name="card">${options(state.cards,t.card)}</select></label>`:''}
    <div class="e-note"></div>
    ${original&&original.repeat!=='once'?'<p>A edição vale para toda a série, inclusive lançamentos anteriores.</p>':''}
    <button type="submit">${title}</button>${entryButton('close','cancelar')}
   </div></section>`);
  const form=$('#modal-form'),input=$('#f-amount'),dialog=$('#dialog');
+ form.dataset.recordAction=id?'salva':'adicionada';
  const read=()=>({...t,...Object.fromEntries(new FormData(form))});
  function preview(){
    const hint=$('.e-note'),amount=Number(input.value.replace(/\D/g,'')),count=t.repeat==='installments'?t.count:t.times;
@@ -110,7 +112,7 @@ function referenceEntry(kind,date=chosenDay,id,draft=null){
  const short=d=>d.split('-').reverse().join('/').replace(/^0/,'');
  function draw(){
   form.querySelector('[data-editor=date] span').textContent=short(t.date);
-  form.querySelector('[data-editor=tags] span').textContent=t.category;
+  form.querySelector('[data-editor=tags] span').innerHTML=tagChips(t,t.colors);
   const once=t.repeat==='once',split=t.repeat==='installments';
   const label=once?'não repete':(split?'':'repete ')+editorModes[t.repeat];
   const n=split?t.count:t.times;
@@ -161,8 +163,8 @@ function referenceEntry(kind,date=chosenDay,id,draft=null){
  handler=()=>{
     const d=read();
     if(d.date>forecastLimit()&&d.date!==original?.date)throw Error(forecastNotice());
-    if(!d.name.trim())throw Error('Informe a descrição.');
-    const v={id:id||uid(),name:d.name.trim(),...entryTerms(d),date:d.date,type:kind==='income'?'income':'expense',kind:kind==='card'?'expense':kind,account:d.account,card:kind==='card'?d.card:'',category:entryTags(d).join(', ')};
+    if(!d.name.trim())d.name=movementNames[kind];
+    const v={...(original?original.createdAt?{createdAt:original.createdAt}:{}:{createdAt:new Date().toISOString()}),id:id||uid(),name:d.name.trim(),...entryTerms(d),date:d.date,type:kind==='income'?'income':'expense',kind:kind==='card'?'expense':kind,account:d.account,card:kind==='card'?d.card:'',category:entryTags(d).join(', ')};
     if(original&&JSON.stringify(state.entries.find(x=>x.id===id))!==JSON.stringify(original))throw Error('O lançamento mudou. Feche e abra novamente para conferir.');
     const entries=id?state.entries.map(x=>x.id===id?v:x):[...state.entries,v];
     if(!validBackup({...state,entries,tagColors:t.colors}))throw Error('Confira a data, a conta, o cartão e o limite de lançamentos.');

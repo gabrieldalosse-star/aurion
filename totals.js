@@ -84,5 +84,6 @@
     breakdown(Number(target.dataset.metric),year+step);
     if(step)$('#dialog [data-step="'+step+'"]:enabled')?.focus();
   });
+  window.showMetricBreakdown=breakdown;
   if(page==='reports')render();
 })();

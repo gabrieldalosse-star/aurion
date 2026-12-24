@@ -19,7 +19,7 @@ nav = function(){
   const tab=(id,label,glyph)=>`<button data-page="${id}" ${page===id?'aria-current="page" class="active"':''}>${icon(glyph)}${label}</button>`;
   $('#nav').innerHTML=tab('home','Saldos','ledger')+tab('reports','Totais','reports')+
     `<button data-ref="add" aria-label="Adicionar movimentação">${icon('add')}</button>`+tab('tags','Tags','tags')+tab('settings','Menu','menu');
-  const dated=['home','reports','horizon'].includes(page);
+  const dated=['home','reports','tags','horizon'].includes(page);
   const calendar=`<button data-mobile="today" aria-label="Ir para hoje"><span class="cal-icon">${Number(today.slice(-2))}</span></button>`;
   const grid=`<span class="balance-icon" aria-hidden="true">${'<i></i>'.repeat(9)}</span>`;
   $('.header-actions').innerHTML=`${page==='home'?calendar:privacyControl()}

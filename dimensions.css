@@ -75,3 +75,10 @@
 .reference-ui .header-actions strong:has(img){display:inline-flex;align-items:center;gap:7px;letter-spacing:-1px}
 .reference-ui .brand img{flex:none}
 .reference-ui .brand .brand-name{font-weight:800;letter-spacing:-.8px}
+@media(max-width:760px){
+ .reference-ui.view-horizon .heatmap-scroll{touch-action:pan-y pinch-zoom}
+ .reference-ui.view-horizon .heatmap-scroll.paging{scroll-snap-type:none;scroll-behavior:auto}
+ .reference-ui.view-horizon .heat-cell{direction:ltr;display:grid;grid-template-columns:36.923% minmax(0,1fr);grid-template-rows:40px;gap:0}
+ .reference-ui.view-horizon .heat-cell>span{grid-column:1;grid-row:1;width:100%;text-align:center}
+ .reference-ui.view-horizon .heat-cell>b{grid-column:2;grid-row:1;width:100%;text-align:right}
+}

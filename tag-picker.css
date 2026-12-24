@@ -33,3 +33,22 @@
   #entry-tag-picker[open],#entry-tag-picker .tp-editor{animation:tp-slide .22s ease-out}
   @keyframes tp-slide{from{opacity:.3;transform:translateX(35px)}}
 }
+#entry-tag-picker .tp-edit{width:100%;text-align:left;display:flex;align-items:center;gap:8px;min-height:73px;padding:12px 24px;border-bottom:var(--tp-line);font-size:15px;font-weight:650;overflow-wrap:anywhere}
+#entry-tag-picker .tp-edit svg{margin-left:auto}
+#entry-tag-picker .tp-list input[type=checkbox]{appearance:none;display:grid;place-content:center;border:2px solid #44404a;border-radius:2px}
+.dark #entry-tag-picker .tp-list input[type=checkbox]{border-color:#ccc}
+#entry-tag-picker .tp-list input[type=checkbox]:checked{background:#242225;border-color:#242225;color:white}
+#entry-tag-picker .tp-list input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+#entry-tag-picker .tp-colors [aria-pressed=true]{box-shadow:inset 0 0 0 2px #3334}
+#entry-tag-picker .tp-head,#entry-tag-picker .tp-editor strong{letter-spacing:-.2px}
+#entry-tag-picker .tp-editor details{min-height:104px}
+#entry-tag-picker .tp-list label:active,#entry-tag-picker .tp-edit:active{background:#80808013}
+#entry-tag-picker .tp-editor{scroll-padding-bottom:24px}
+#entry-tag-picker button:focus-visible{outline:2px solid #458c45;outline-offset:-2px}
+body span.tp-chip,#dialog .e-scroll button span.tp-chip,#day-detail span.tp-chip{
+ display:inline-block;vertical-align:middle;max-width:100%;padding:2px 6px;margin:2px 4px 2px 0;
+ border-radius:4px;color:#1c1c1c;font-size:12px;font-weight:600;line-height:16px;
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+#dialog .e-scroll button[data-editor=tags]>span:has(.tp-chip){white-space:normal;text-align:right;line-height:1}
+#dialog .e-scroll button[data-editor=tags]:has(.tp-chip){height:auto;min-height:65px;padding-block:8px}
