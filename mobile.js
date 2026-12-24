@@ -25,7 +25,7 @@ nav = function(){
   $('.header-actions').innerHTML=`${page==='home'?calendar:privacyControl()}
     ${dated?`<div class="month-switch"><button data-action="prev" aria-label="Mês anterior">‹</button>
       <button data-mobile="month" aria-label="Escolher mês">${shortMonth(selectedMonth)}</button>
-      <button data-action="next" aria-label="Próximo mês">›</button></div>`:`<strong><img src="icon.svg?v=7" alt="" width="26" height="26">saldoa</strong>`}
+      <button data-action="next" aria-label="Próximo mês">›</button></div>`:`<strong><img src="gabriel-180.png" alt="" width="26" height="26">App do Gabriel</strong>`}
     <button data-page="${page==='horizon'?'home':'horizon'}" aria-label="${page==='horizon'?'Saldos':'Horizonte de saldos'}">${page==='horizon'?icon('ledger'):grid}</button>`;
 };
 function privacyControl(){

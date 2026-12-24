@@ -1,4 +1,4 @@
-/* Saldoa — a continuous horizon and a rising sun. */
+/* App do Gabriel */
 #auth-gate{
   --pine:#123e35;--paper:#f8f9f4;--mist:#eaf3e9;--lime:#d5f66c;--secondary:#516960;
   background:#f8f9f4;color:var(--pine);color-scheme:light;
@@ -23,7 +23,6 @@
   text-align:left;letter-spacing:-.05em;margin:23px 0 0;color:var(--pine);text-transform:none;
 }
 #auth-gate h1 em{font-style:normal;color:#276a4f}
-.saldoa-land{position:absolute;inset:auto 0 -1px;z-index:-1;width:100%;display:block}
 .saldoa-access{padding:20px 24px max(20px,env(safe-area-inset-bottom))}
 #auth-gate :is(button,input){
   display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;
@@ -61,7 +60,6 @@
 #auth-gate #auth-gate-signout{margin-top:10px}
 @media(max-height:759px){
   .saldoa-cover{padding-top:max(15px,env(safe-area-inset-top));padding-bottom:36px}
-  .saldoa-land{transform:scaleY(.89);transform-origin:bottom}
   #auth-gate h1{font-size:27px;margin-top:14px}
   .saldoa-access{padding-top:14px}
   #auth-gate .saldoa-or{margin:12px 0}
@@ -77,13 +75,11 @@
   #auth-gate .auth-card{min-height:0;max-width:440px;border-radius:28px;box-shadow:0 12px 48px #123e3510}
   .saldoa-access,.saldoa-cover{padding-inline:32px}
   .saldoa-cover{padding-top:32px}
-  .saldoa-land{width:100%;transform:none}
   #auth-gate h1{font-size:34px}
 }
 @media(min-width:920px){
   #auth-gate .auth-card{display:grid;grid-template-columns:1fr 1fr;max-width:940px}
   .saldoa-cover{padding:50px 40px}
-  .saldoa-land{width:150%;left:auto}
   #auth-gate h1{font-size:48px;margin-top:65px}
   .saldoa-access{padding:44px}
 }
@@ -92,7 +88,6 @@
   #auth-gate .auth-brand{font-size:25px;gap:7px}
   #auth-gate .auth-brand img{width:32px;height:32px}
   #auth-gate h1{font-size:23px;margin-top:10px}
-  .saldoa-land{transform:scaleY(.62)}
   .saldoa-access{padding-top:9px}
   #auth-gate :is(button,input),#auth-gate button.primary{min-height:44px;padding-block:8px}
   #auth-gate .saldoa-or{margin:9px 0}
@@ -103,8 +98,21 @@
   #auth-gate button{transition:none;transform:none}
 }
 @media(max-width:520px) and (max-height:759px){
-  .saldoa-land circle{transform-box:fill-box;transform-origin:center;transform:scaleX(.89)}
 }
 @media(max-width:520px) and (max-height:600px){
-  .saldoa-land circle{transform:scaleX(.62)}
 }
+#auth-gate{--pine:#111;--lime:#ffc400;--secondary:#585858;--paper:white;background:#f5f5f5}
+#auth-gate .saldoa-cover{padding:max(24px,env(safe-area-inset-top)) 16px 26px;background:#000;color:white}
+#auth-gate .auth-brand{display:flex;justify-content:center;align-items:center;gap:10px}
+#auth-gate .auth-brand img{width:clamp(94px,29vw,135px);height:auto;transform:none;box-shadow:none;border:none}
+#auth-gate .auth-brand h1{font:850 clamp(35px,10vw,50px)/.98 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:white;letter-spacing:-.06em;margin:0}
+#auth-gate .auth-brand h1 em{color:#ffc400}
+#auth-gate .saldoa-cover p{font-size:clamp(13px,3.6vw,16px);color:#eee;margin:12px 0 0;text-align:center}
+#auth-gate #auth-demo{background:#ffefb9}
+#auth-gate :is(button,input){border-color:#dedede}
+#auth-gate button.primary{background:#101010}
+#auth-gate :is(button,input):focus-visible{outline-color:#e8ab00}
+.brand img,.header-actions strong img{border-radius:23%;flex:none}
+.reference-ui .brand .brand-name{line-height:1.08;white-space:normal;text-transform:none;font-size:15px}
+.reference-ui .header-actions strong:has(img){font-size:17px;text-transform:none;letter-spacing:-.5px}
+@media(max-height:725px){#auth-gate .saldoa-cover{padding-block:max(12px,env(safe-area-inset-top)) 14px}#auth-gate .auth-brand img{width:80px}#auth-gate .auth-brand h1{font-size:30px}}
