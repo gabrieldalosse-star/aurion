@@ -261,7 +261,7 @@
  menuPage=function(){
   if(!compact.matches)return standardMenu();
   const shortcuts=[
-   ['annual','0','meu '+selectedMonth.slice(0,4)+' no App do Gabriel','M12 2v20M2 12h20M5 5l14 14M5 19 19 5'],
+   ['annual','0','meu '+selectedMonth.slice(0,4)+' no Bem Bolado','M12 2v20M2 12h20M5 5l14 14M5 19 19 5'],
    ['action','forecast','previsão de diário','M4 5a10 10 0 1 1 0 14M7 8h3a4 4 0 0 1 0 8H7z'],
    ['page','cards','contas e cartões','M3 5h18v14H3zM3 10h18'],
    ['page','goals','minhas economias','M21 12a9 9 0 1 1-9-9v9h9ZM16 2v6h6z'],

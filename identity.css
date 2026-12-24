@@ -1,4 +1,4 @@
-/* App do Gabriel */
+/* Bem Bolado */
 #auth-gate{
   --pine:#123e35;--paper:#f8f9f4;--mist:#eaf3e9;--lime:#d5f66c;--secondary:#516960;
   background:#f8f9f4;color:var(--pine);color-scheme:light;
@@ -103,10 +103,8 @@
 }
 #auth-gate{--pine:#111;--lime:#ffc400;--secondary:#585858;--paper:white;background:#f5f5f5}
 #auth-gate .saldoa-cover{padding:max(24px,env(safe-area-inset-top)) 16px 26px;background:#000;color:white}
-#auth-gate .auth-brand{display:flex;justify-content:center;align-items:center;gap:10px}
-#auth-gate .auth-brand img{width:clamp(94px,29vw,135px);height:auto;transform:none;box-shadow:none;border:none}
-#auth-gate .auth-brand h1{font:850 clamp(35px,10vw,50px)/.98 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:white;letter-spacing:-.06em;margin:0}
-#auth-gate .auth-brand h1 em{color:#ffc400}
+#auth-gate h1.auth-brand{display:flex;justify-content:center;align-items:center;margin:0;padding:0}
+#auth-gate .auth-brand img{width:clamp(174px,53vw,232px);height:auto;transform:none;box-shadow:none;border:none}
 #auth-gate .saldoa-cover p{font-size:clamp(13px,3.6vw,16px);color:#eee;margin:12px 0 0;text-align:center}
 #auth-gate #auth-demo{background:#ffefb9}
 #auth-gate :is(button,input){border-color:#dedede}
@@ -115,4 +113,4 @@
 .brand img,.header-actions strong img{border-radius:23%;flex:none}
 .reference-ui .brand .brand-name{line-height:1.08;white-space:normal;text-transform:none;font-size:15px}
 .reference-ui .header-actions strong:has(img){font-size:17px;text-transform:none;letter-spacing:-.5px}
-@media(max-height:725px){#auth-gate .saldoa-cover{padding-block:max(12px,env(safe-area-inset-top)) 14px}#auth-gate .auth-brand img{width:80px}#auth-gate .auth-brand h1{font-size:30px}}
+@media(max-height:725px){#auth-gate .saldoa-cover{padding-block:max(12px,env(safe-area-inset-top)) 14px}#auth-gate .auth-brand img{width:145px}}
