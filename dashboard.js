@@ -17,36 +17,69 @@
   new MutationObserver(syncStatus).observe(status,{childList:true});
   syncStatus();
   const originalHorizon=horizonGrid;
+  let horizonGuide='';
   horizonGrid=function(){
-    const source=originalHorizon();
+    const source=originalHorizon(compact.matches?month:selectedMonth);
     if(!compact.matches)return source;
     const tpl=document.createElement('template');
     tpl.innerHTML=source;
     const frag=tpl.content;
     frag.querySelector('.horizon-heading').remove();
-    frag.querySelector('.heatmap-scroll').after(frag.querySelector('.horizon-legend'));
-    frag.querySelectorAll('.heatmap-grid section').forEach((section,i)=>{
-      section.querySelector('h2').textContent=headerMonth(F.addMonth(selectedMonth+'-01',i).slice(0,7));
-    });
-    frag.querySelectorAll('[data-heat]').forEach(cell=>{
+    const legend=frag.querySelector('.horizon-legend'), note=frag.querySelector('.ref-note');
+    horizonGuide=legend.outerHTML+note.outerHTML;
+    legend.remove();
+    note.remove();
+    const viewport=frag.querySelector('.heatmap-scroll');
+    viewport.setAttribute('aria-label','Horizonte de saldos de 12 meses');
+    viewport.setAttribute('role','region');
+    viewport.dataset.start=month;
+    const grid=viewport.querySelector('.heatmap-grid');
+    const columns=Array.from(grid.children);
+    // One horizontal snap target and an independent vertical scroller per trio.
+    for(let i=0;i<columns.length;i+=3){
+      const group=document.createElement('div');
+      group.className='horizon-trio';
+      const trio=columns.slice(i,i+3);
+      trio.forEach((section,j)=>{
+        section.querySelector('h2').textContent=headerMonth(F.addMonth(month+'-01',i+j).slice(0,7));
+      });
+      group.setAttribute('role','group');
+      group.setAttribute('aria-label',trio[0].querySelector('h2').textContent+' a '+trio[2].querySelector('h2').textContent);
+      group.append(...trio);
+      grid.append(group);
+    }
+    for(const cell of grid.querySelectorAll('[data-heat]')){
       const value=cell.querySelector('b');
-      const n=Number(value.textContent.replace(/[^0-9,-]/g,'').replace(',','.'));
-      const magnitude=Math.abs(n);
+      const n=Number(cell.dataset.cents)/100, magnitude=Math.abs(n);
       if(magnitude>=1000){
         const unit=magnitude>=1e9?[1e9,'B']:magnitude>=1e6?[1e6,'M']:[1000,'K'];
-        value.title=value.textContent;
         value.textContent=Number((n/unit[0]).toFixed(2))+unit[1];
-      }else if(value.textContent!=='—')value.textContent=String(n).replace('.',',');
+      }else if(cell.dataset.cents)value.textContent=String(n).replace('.',',');
       if([0,6].includes(F.parse(cell.dataset.heat).getDay()))cell.classList.add('weekend');
-    });
+      if(cell.dataset.heat===today)cell.setAttribute('aria-current','date');
+    }
     return tpl.innerHTML;
+  };
+  // A save or a live update rebuilds the ledger. Keep the same place in all four pages.
+  const renderLedger=render;
+  render=function(){
+    const prev=compact.matches&&page==='horizon'&&$('.heatmap-scroll');
+    const restore=prev&&prev.dataset.start===month&&prev.clientWidth;
+    const index=restore?Math.round(prev.scrollLeft/prev.clientWidth):0;
+    const offsets=restore?Array.from(prev.querySelectorAll('.horizon-trio'),g=>g.scrollTop):[];
+    renderLedger();
+    if(restore){
+      const next=$('.heatmap-scroll');
+      next.scrollLeft=index*next.clientWidth;
+      next.querySelectorAll('.horizon-trio').forEach((g,i)=>g.scrollTop=offsets[i]||0);
+    }
   };
   nav=function(){
     originalNav();
     document.body.classList.toggle('view-horizon',page==='horizon');
     if(!compact.matches)return;
     if(page==='horizon'){
-      $('.header-actions').innerHTML=`<button data-page="home" aria-label="Saldos">${back}</button><b>horizonte de saldos</b><button data-ref="add" aria-label="Adicionar movimentação">${icon('add')}</button>`;
+      $('.header-actions').innerHTML=`<button data-page="home" aria-label="Saldos">${back}</button><button class="horizon-title" aria-label="Horizonte de saldos, legenda e opções" data-horizon-guide>horizonte de saldos</button><button data-horizon-add aria-label="Adicionar movimentação">${icon('add')}</button>`;
     }
     const monthButton=$('[data-mobile="month"]');
     if(page==='reports'){
@@ -121,6 +154,12 @@
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!compact.matches||!b)return;
+    if(b.hasAttribute('data-horizon-guide')){
+      modal('horizonte de saldos',horizonGuide,'fechar');
+      handler=()=>true;
+      return;
+    }
+    if(b.hasAttribute('data-horizon-add'))addPicker(today);
     if(b.dataset.day||b.dataset.heat)dayFlow=b.dataset.kind||flow;
     if(b.hasAttribute('data-add-day')){
       if(dayFlow==='all')addPicker(chosenDay);

@@ -78,14 +78,16 @@
 .reference-ui.view-horizon aside{display:none}
 .reference-ui.view-horizon .shell{padding-bottom:env(safe-area-inset-bottom);display:flex;flex-direction:column;height:100dvh}
 .reference-ui.view-horizon main{margin:0;padding:0;flex:1;display:flex;flex-direction:column;min-height:0}
-.reference-ui.view-horizon .header-actions b{flex:auto;font-size:clamp(17px,5.6vw,22px);padding-left:2px}
-.view-horizon .heatmap-scroll{overflow:auto;min-height:100%;flex:1;scrollbar-width:none;scroll-snap-type:x proximity}
-.view-horizon .heatmap-grid{width:400%;grid-template-columns:repeat(12,minmax(0,1fr));gap:0}
-.view-horizon .heatmap-grid section{scroll-snap-align:start}
+.reference-ui.view-horizon .header-actions .horizon-title{display:flex;justify-content:flex-start;font-weight:700;flex:auto;font-size:clamp(17px,5.6vw,22px);padding-left:2px}
+.view-horizon .heatmap-scroll{overflow-x:auto;overflow-y:hidden;flex:0 0 100%;min-height:0;width:100%;scrollbar-width:none;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.reference-ui.view-horizon .heatmap-grid{display:flex;width:100%;height:100%;gap:0}
+.view-horizon .horizon-trio{flex:0 0 100%;min-width:0;height:100%;overflow:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;scrollbar-width:none;scroll-snap-align:start;scroll-snap-stop:always;overscroll-behavior-y:contain;background:var(--line)}
+.view-horizon :is(.heatmap-scroll,.horizon-trio)::-webkit-scrollbar{display:none}
+.view-horizon .heatmap-grid section{min-height:max-content}
 .view-horizon .heatmap-grid h2{margin:0;position:sticky;top:0;z-index:1;height:41px;line-height:41px;background:var(--panel);font-size:15px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
-.view-horizon .heatmap-grid section:first-child h2{background:#1c1c1c;color:#fff}
+.view-horizon .horizon-trio:first-child section:first-child h2,.reference-ui.view-horizon .heat-cell[aria-current=date] span{background:#1c1c1c;color:#fff}
 .reference-ui.view-horizon .heat-cell{display:flex;flex-direction:row-reverse;height:40px;min-height:40px;margin:0;padding:0!important;background:var(--panel);color:var(--ink);font-size:clamp(12px,3.85vw,15px);box-shadow:inset 0 -1px #0001}
-.reference-ui.view-horizon .heat-cell span{width:37%;background:var(--panel);font-size:inherit;opacity:1;line-height:39px}
+.reference-ui.view-horizon .heat-cell span{width:37%;text-align:center;background:var(--panel);font-size:inherit;opacity:1;line-height:39px}
 .reference-ui.view-horizon .heat-cell b{padding-right:8%;text-align:right;width:63%;line-height:39px}
 .reference-ui.view-horizon:not(.dark) .heat-cell.green b{background:#89cf6f}
 .reference-ui.view-horizon:not(.dark) .heat-cell.yellow b{background:#fae2ae}
@@ -95,7 +97,11 @@
 .reference-ui.view-horizon.dark .heat-cell.green b{background:#204836}
 .reference-ui.view-horizon.dark .heat-cell.yellow b{background:#594925}
 .reference-ui.view-horizon.dark .heat-cell.red b{background:#5d292f}
-.view-horizon .horizon-legend,.view-horizon .ref-note{margin-inline:16px}
+.view-horizon .horizon-legend{flex-wrap:wrap}
+.view-horizon .horizon-legend button{font-size:15px;color:var(--ink);text-decoration:underline}
+.view-horizon main>.panel{margin-inline:16px;flex-shrink:0}
+.view-horizon main:has(>.panel) .heatmap-scroll{flex:1 0 42dvh}
+.view-horizon .horizon-title:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-4px 0 0 9px}
 }
 @media(max-width:760px){
 .reference-ui main:has(.menu-page),.reference-ui main:has(.tag-page){padding-inline:0}
