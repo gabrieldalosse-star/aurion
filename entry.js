@@ -8,7 +8,7 @@ const entryIcons={
  hash:'M9 4 6 20M18 4l-3 16M4 9h17M3 15h17',prev:'M14 7l-5 5 5 5',next:'M10 7l5 5-5 5'
 };
 const ei=k=>`<svg aria-hidden="true" class="ei ei-${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${entryIcons[k]}"/></svg>`;
-const entryButton=(action,body,label='')=>`<button type="button" data-editor="${action}" ${label?'aria-label="'+esc(label)+'"':''}>${body}</button>`;
+const entryButton=(action,body,label='',disabled=false)=>`<button ${disabled?'disabled ':''}type="button" data-editor="${action}" ${label?'aria-label="'+esc(label)+'"':''}>${body}</button>`;
 const entryHeader=(title,extra='')=>`<div class="e-head"><strong>${title}</strong>${extra}${entryButton('close',ei('close'),'Fechar')}</div>`;
 const movementNames={income:'entrada',expense:'saída',daily:'diário',saving:'economia',card:'gasto com cartão'};
 const movementHints={income:'salário, comissão, vales',expense:'gastos fixos, boletos, aluguel',daily:'gastos variáveis, compras',saving:'reserva, investimento',card:'gastos ou total da fatura'};
@@ -39,26 +39,26 @@ function addPicker(date=dayOpen?chosenDay:selectedMonth===month?today:selectedMo
  };
 }
 function entryCalendar(value,min,done){
- let cursor=value.slice(0,7)+'-01',picked=value;
+ let cursor=cappedMonth(value.slice(0,7))+'-01',picked=cappedDate(value);
  function draw(){
    const start=F.repeatDate(cursor,'daily',-F.parse(cursor).getDay());
    const days=F.parse(F.repeatDate(F.addMonth(cursor,1),'daily',-1)).getDate();
    const size=Math.ceil((days+F.parse(cursor).getDay())/7)*7;
    return `<div class="e-month"><b>${F.parse(cursor).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</b>
-   <label>${ei('date')}<input type="month" aria-label="Mês" value="${cursor.slice(0,7)}"></label>${entryButton('prev',ei('prev'),'Mês anterior')}${entryButton('next',ei('next'),'Próximo mês')}</div>
+   <label>${ei('date')}<input type="month" aria-label="Mês" max="${maxMonth()}" value="${cursor.slice(0,7)}"></label>${entryButton('prev',ei('prev'),'Mês anterior')}${entryButton('next',ei('next'),'Próximo mês',cursor.slice(0,7)>=maxMonth())}</div>
    <div class="e-days">${['dom.','seg.','ter.','qua.','qui.','sex.','sáb.'].map(d=>'<small>'+d+'</small>').join('')}
    ${Array.from({length:size},(_,i)=>{
     const d=F.repeatDate(start,'daily',i);
-    return `<button type="button" data-editor="${d}" aria-label="${d}" aria-pressed="${d===picked}" class="${d===today?'now ':''}${d.slice(0,7)!==cursor.slice(0,7)?'outer':''}" ${d<min?'disabled':''}><span>${+d.slice(-2)}</span></button>`;
+    return `<button type="button" data-editor="${d}" aria-label="${d}" aria-pressed="${d===picked}" class="${d===today?'now ':''}${d.slice(0,7)!==cursor.slice(0,7)?'outer':''}" ${d<min||d>forecastLimit()?'disabled':''}><span>${+d.slice(-2)}</span></button>`;
    }).join('')}</div>${entryButton('accept','salvar')}`;
  }
  const q=entrySheet('data','<div class="e-calendar">'+draw()+'</div>',a=>{
-   if(a==='accept'){done(picked);return}
+   if(a==='accept'){if(picked>forecastLimit())return false;done(picked);return}
    if(a==='prev'||a==='next')cursor=F.addMonth(cursor,a==='prev'?-1:1);
    else{picked=a;cursor=a.slice(0,7)+'-01'}
    q.querySelector('.e-calendar').innerHTML=draw();return false;
  });
- q.onchange=e=>{if(/^\d{4}-\d\d$/.test(e.target.value)){cursor=e.target.value+'-01';q.querySelector('.e-calendar').innerHTML=draw()}};
+ q.onchange=e=>{if(/^\d{4}-\d\d$/.test(e.target.value)){cursor=cappedMonth(e.target.value)+'-01';q.querySelector('.e-calendar').innerHTML=draw()}};
 }
 const editorModes={monthly:'mensalmente',weekly:'semanalmente',daily:'diariamente',installments:'parcelado'};
 const editorLimits={open:'a perder de vista',times:'número de repetições',date:'até uma data'};
@@ -104,7 +104,7 @@ function referenceEntry(kind,date=chosenDay,id,draft=null){
    }
    if(kind==='card'){
     const first=F.occurrences({...state,entries:[{...read(),amount,repeat:'once',id:'preview'}]},t.date)[0];
-    if(first)hint.textContent='Primeiro vencimento em '+first.due.split('-').reverse().join('/');
+    if(first)hint.textContent=first.due>forecastLimit()?'A primeira fatura ficará fora da previsão atual.':'Primeiro vencimento em '+first.due.split('-').reverse().join('/');
    }
  }
  const short=d=>d.split('-').reverse().join('/').replace(/^0/,'');
@@ -160,6 +160,7 @@ function referenceEntry(kind,date=chosenDay,id,draft=null){
  if(!id)input.focus({preventScroll:true});
  handler=()=>{
     const d=read();
+    if(d.date>forecastLimit()&&d.date!==original?.date)throw Error(forecastNotice());
     if(!d.name.trim())throw Error('Informe a descrição.');
     const v={id:id||uid(),name:d.name.trim(),...entryTerms(d),date:d.date,type:kind==='income'?'income':'expense',kind:kind==='card'?'expense':kind,account:d.account,card:kind==='card'?d.card:'',category:entryTags(d).join(', ')};
     if(original&&JSON.stringify(state.entries.find(x=>x.id===id))!==JSON.stringify(original))throw Error('O lançamento mudou. Feche e abra novamente para conferir.');
@@ -169,7 +170,7 @@ function referenceEntry(kind,date=chosenDay,id,draft=null){
     if(!save())return false;
     if(!id&&page==='home'&&compact.matches&&!dayOpen){
       const due=v.card?F.occurrences({...state,entries:[v]},v.date)[0]?.due:v.date;
-      if(due){selectedMonth=due.slice(0,7);chosenDay=due;if(flow!=='all')flow=kind;if(sheetTag&&!entryTags(v).includes(sheetTag))sheetTag='';
+      if(due&&due<=forecastLimit()){selectedMonth=due.slice(0,7);chosenDay=due;if(flow!=='all')flow=kind;if(sheetTag&&!entryTags(v).includes(sheetTag))sheetTag='';
         requestAnimationFrame(()=>{if(page==='home')centerDay(due)});
       }
     }

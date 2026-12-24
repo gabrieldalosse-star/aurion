@@ -40,15 +40,16 @@
   };
 
   function breakdown(metric,year){
-    const months=Array.from({length:12},(_,index)=>{
+    if(!Number.isInteger(year)||year>maxYear()||year<1900)return;
+    const months=Array.from({length:year===maxYear()?Number(maxMonth().slice(5)):12},(_,index)=>{
       const key=year+'-'+String(index+1).padStart(2,'0');
       const days=new Date(year,index+1,0).getDate();
       let forecast=0;
       for(let d=1;d<=days;d++)if(key+'-'+String(d).padStart(2,'0')>=today)forecast+=state.daily;
       return {key,days,forecast,income:0,expense:0,daily:0,saving:0,card:0};
     });
-    for(const entry of F.occurrences(state,year+'-12-31')){
-      if(entry.due>=state.start && entry.due.startsWith(year+'-'))
+    for(const entry of F.occurrences(state,cappedDate(year+'-12-31'))){
+      if(entry.due<=forecastLimit()&&entry.due>=state.start && entry.due.startsWith(year+'-'))
         months[Number(entry.due.slice(5,7))-1][kindOf(entry)]+=entry.amount;
     }
     const savingBar=({income,saving})=>{
@@ -64,7 +65,7 @@
       const value=metric===1?savingBar(m):'<span class="money '+(result<0?'down':'')+'">'+money(result)+'</span>';
       return '<div class="metric-month"><b>'+monthLabel(m.key).split(' ')[0]+'</b>'+value+'</div>';
     }).join('');
-    const step=(delta,label)=>'<button type="button" data-metric="'+metric+'" data-step="'+delta+'" aria-label="'+label+'" '+((year+delta<1900||year+delta>2100)?'disabled':'')+'>'+(delta<0?'‹':'›')+'</button>';
+    const step=(delta,label)=>'<button type="button" data-metric="'+metric+'" data-step="'+delta+'" aria-label="'+label+'" '+((year+delta<1900||year+delta>maxYear())?'disabled':'')+'>'+(delta<0?'‹':'›')+'</button>';
     modal(metrics[metric][0],'<section class="metric-view" data-year="'+year+'"><div class="metric-year">'+step(-1,'Ano anterior')+'<strong aria-live="polite">'+year+'</strong>'+step(1,'Próximo ano')+'</div>'+
       '<details><summary>como funciona '+(metric===0?'a ':'o ')+metrics[metric][0]+'?</summary>'+metrics[metric][1]+'</details>'+
       (metric===1?'<div class="saving-year">total no ano'+savingBar({income:annualSum('income'),saving:annualSum('saving')})+'</div>':'')+

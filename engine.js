@@ -44,7 +44,36 @@ function occurrences(state,end){
  }
  return out.sort((a,b)=>a.due.localeCompare(b.due));
 }
-function balance(state,day,actual=false){return state.accounts.reduce((s,a)=>s+a.balance,0)+occurrences(state,day).filter(t=>t.due>=state.start&&t.due<=day&&(!actual||t.paid)).reduce((s,t)=>s+(t.type==='income'?t.amount:-t.amount),0)}
-function horizon(state,start,months=6,daily=0,extra=[]){let date=parse(start),end=addMonth(start,months),all=occurrences({...state,entries:[...state.entries,...extra]},end),v=balance(state,iso(new Date(date.getFullYear(),date.getMonth(),date.getDate()-1))),points=[];for(let i=0;i<370;i++){let day=iso(date);if(day>end)break;v+=all.filter(t=>t.due===day&&t.due>=state.start).reduce((s,t)=>s+(t.type==='income'?t.amount:-t.amount),0)-daily;points.push({date:day,value:v});date.setDate(date.getDate()+1)}return points}
-const api={iso,parse,addMonth,repeatDate,repeatCount,occurrences,balance,horizon};if(typeof module!=='undefined')module.exports=api;else root.Finance=api;
+// A rolling window of twelve calendar months, including the reference month.
+// Keep the ledger intact: longer installments become visible as the window advances.
+function forecastEnd(reference=iso(new Date())){
+ return repeatDate(addMonth(reference.slice(0,7)+'-01',12),'daily',-1);
+}
+function balance(state,day,actual=false,reference=iso(new Date())){
+ const limit=forecastEnd(reference);
+ const cutoff=day>limit?limit:day;
+ return state.accounts.reduce((s,a)=>s+a.balance,0)+occurrences(state,cutoff)
+  .filter(t=>t.due>=state.start&&t.due<=cutoff&&(!actual||t.paid))
+  .reduce((s,t)=>s+(t.type==='income'?t.amount:-t.amount),0);
+}
+function horizon(state,start,months=6,daily=0,extra=[],reference=iso(new Date())){
+ const limit=forecastEnd(reference);
+ if(start>limit||!Number.isInteger(Number(months))||months<0||iso(parse(start))!==start)return [];
+ const requested=months>=12?forecastEnd(start):addMonth(start,Number(months));
+ const end=requested>limit?limit:requested;
+ const date=parse(start),points=[],net=new Map();
+ let value=balance(state,repeatDate(start,'daily',-1),false,reference);
+ // Group by due date once. A purchase in the last month may close on a later invoice.
+ for(const t of occurrences({...state,entries:[...state.entries,...extra]},end)){
+  if(t.due<state.start||t.due<start||t.due>end)continue;
+  net.set(t.due,(net.get(t.due)||0)+(t.type==='income'?t.amount:-t.amount));
+ }
+ for(let day=iso(date);day<=end;day=iso(date)){
+  value+=(net.get(day)||0)-daily;
+  points.push({date:day,value});
+  date.setDate(date.getDate()+1);
+ }
+ return points;
+}
+const api={iso,parse,addMonth,repeatDate,repeatCount,occurrences,forecastEnd,balance,horizon};if(typeof module!=='undefined')module.exports=api;else root.Finance=api;
 })(typeof window==='undefined'?globalThis:window);

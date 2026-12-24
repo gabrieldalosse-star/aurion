@@ -1,0 +1,77 @@
+/* Reference viewport 390 × 844 CSS pixels. The shell and dialogs already
+   account for the device insets. Keep all measurements inside those bounds. */
+@media screen and (max-width:760px){
+  .reference-ui header{border-bottom:0}
+  .reference-ui .month-switch button:nth-child(2){letter-spacing:0}
+  .reference-ui .month-switch svg,.reference-ui .day-head button svg{width:24px;height:24px}
+  .reference-ui .cal-icon{font-family:inherit;line-height:25px}
+  .reference-ui .cal-icon:before{left:5px}
+  .reference-ui .cal-icon:after{right:5px}
+  .reference-ui #nav button{font-family:inherit;letter-spacing:0;padding-bottom:5px}
+  .reference-ui #nav button[data-ref=add]{padding:0}
+  .reference-ui #nav button.active:before{top:-1px;height:3px}
+  .reference-ui #nav button:not([data-ref]) svg{width:23px;height:23px}
+
+  /* Shared 72px toolbar, then a 56px control between two rules. */
+  .reference-ui .m-heading,.reference-ui .calculations .calc-heading{
+    border-block:1px solid var(--line);min-height:58px
+  }
+  .reference-ui .m-heading>span:last-child{padding-right:12px}
+  .reference-ui .m-row{grid-template-columns:56px minmax(0,1fr) minmax(0,calc(50% - 29px))}
+  .reference-ui .m-row .flow-cells button{padding-inline:14px 10px}
+  .reference-ui .m-row .money{letter-spacing:0}
+  .reference-ui .m-row .m-date,.reference-ui .m-row .m-balance{padding-top:10px}
+  .reference-ui:not(.dark) .m-row .warning,
+  .reference-ui.view-horizon:not(.dark) .heat-cell.yellow b{background:#f9e2ab}
+  .reference-ui .show-all .m-row[data-date]::after{
+    content:"";position:absolute;inset:auto 0 0;height:1px;background:currentColor;
+    opacity:.2;pointer-events:none
+  }
+  .reference-ui .show-all .m-row[data-date]{position:relative;box-shadow:none}
+  .reference-ui .m-row .type-bubble,.reference-ui .flow-picker .type-bubble{flex:none}
+
+  .reference-ui #day-detail .day-head .month-switch b{min-width:84px}
+  .reference-ui #day-detail .day-filter .picker-arrow{margin-right:10px}
+  .reference-ui #day-detail .day-panel{padding-bottom:env(safe-area-inset-bottom)}
+  .reference-ui #day-detail .day-empty{gap:24px}
+  .reference-ui #day-detail .day-empty p{font-size:17px;line-height:24px;letter-spacing:.05px}
+  .reference-ui #day-detail .day-entry:last-child{margin-bottom:20px}
+
+  .reference-ui .calculations .calc-row small{font-size:15px;line-height:20px}
+  .reference-ui .calculations .calc-row:last-of-type{min-height:97px}
+  .reference-ui #app .calculations h3{padding-block:32px 0;min-height:89px}
+  .reference-ui .calculations .total-category b{font-size:15px;font-weight:500}
+
+  /* Each 130px column holds the day on the left and the balance on the right.
+     Flex proportions scale to smaller screens without changing page width. */
+  .reference-ui.view-horizon header{padding-inline:14px}
+  .reference-ui.view-horizon .header-actions .horizon-title{
+    padding-inline-start:6px;font-size:clamp(17px,5.65vw,22px);letter-spacing:.3px
+  }
+  .reference-ui.view-horizon .heat-cell{
+    flex-direction:row;position:relative;box-shadow:none;font-weight:400;
+    font-variant-numeric:tabular-nums
+  }
+  .reference-ui.view-horizon .heat-cell:after{
+    content:"";position:absolute;inset:0;box-shadow:inset 0 -1px #0001,inset -1px 0 #0001;pointer-events:none
+  }
+  .reference-ui.view-horizon .heat-cell span{width:36.923%;line-height:38px;padding-top:2px}
+  .reference-ui.view-horizon .heat-cell b{
+    width:63.077%;line-height:38px;padding-top:2px;padding-right:clamp(6px,3.08vw,12px);
+    font-weight:400;white-space:nowrap
+  }
+  .reference-ui.view-horizon .heat-cell[aria-current=date] span{font-weight:700}
+  .reference-ui.view-horizon .horizon-trio{background:var(--soft)}
+  .reference-ui.view-horizon:not(.dark) .horizon-trio{background:#e2e8eb}
+}
+@media screen and (max-width:360px){
+  .reference-ui .m-row .flow-cells button{padding-inline:6px}
+  .reference-ui .m-row .money{letter-spacing:-.3px}
+  .reference-ui .calculations .calc-row small{font-size:13px}
+  .reference-ui.view-horizon .heat-cell b{padding-right:6px}
+  .reference-ui.view-horizon .header-actions .horizon-title{letter-spacing:0}
+}
+.reference-ui :is([data-action=next],[data-ref=year-next],[data-ref=day-next],[data-annual],[data-step],.e-month button):disabled{opacity:.26;cursor:default}
+.reference-ui .header-actions strong:has(img){display:inline-flex;align-items:center;gap:7px;letter-spacing:-1px}
+.reference-ui .brand img{flex:none}
+.reference-ui .brand .brand-name{font-weight:800;letter-spacing:-.8px}

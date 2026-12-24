@@ -25,7 +25,7 @@ nav = function(){
   $('.header-actions').innerHTML=`${page==='home'?calendar:privacyControl()}
     ${dated?`<div class="month-switch"><button data-action="prev" aria-label="Mês anterior">‹</button>
       <button data-mobile="month" aria-label="Escolher mês">${shortMonth(selectedMonth)}</button>
-      <button data-action="next" aria-label="Próximo mês">›</button></div>`:`<strong>aurion</strong>`}
+      <button data-action="next" aria-label="Próximo mês">›</button></div>`:`<strong><img src="icon.svg?v=7" alt="" width="26" height="26">saldoa</strong>`}
     <button data-page="${page==='horizon'?'home':'horizon'}" aria-label="${page==='horizon'?'Saldos':'Horizonte de saldos'}">${page==='horizon'?icon('ledger'):grid}</button>`;
 };
 function privacyControl(){
@@ -70,6 +70,8 @@ document.body.append(detail);
 detail.addEventListener('cancel',e=>{e.preventDefault();dayOpen=false;render()});
 detail.addEventListener('click',e=>{if(e.target===detail){dayOpen=false;render()}});
 render = function(){
+  selectedMonth=cappedMonth(selectedMonth);
+  chosenDay=cappedDate(chosenDay);
   const key=page+selectedMonth, same=key===previousView;
   scrollYLedger=same?($('.m-scroll')?.scrollTop||0):0;
   previousView=key;
@@ -89,6 +91,12 @@ render = function(){
     if(!detail.open)detail.showModal();
     if(!same)centerDay(chosenDay);
   }else if(detail.open)detail.close();
+  for(const button of document.querySelectorAll('[data-action="next"],[data-ref="year-next"],[data-ref="day-next"]')){
+    const byDay=button.dataset.ref==='day-next';
+    const jump=button.dataset.ref==='year-next'?12:1;
+    button.disabled=byDay?chosenDay>=forecastLimit():F.addMonth(selectedMonth+'-01',jump).slice(0,7)>maxMonth();
+    if(button.disabled)button.title=forecastNotice();
+  }
 };
 function centerDay(date){
   const list=$('.m-scroll'), row=list?.querySelector(`[data-date="${date}"]`);
@@ -104,8 +112,8 @@ document.addEventListener('click',e=>{
     selectedMonth=month;chosenDay=today;dayOpen=false;render();centerDay(today);
   }
   if(b.dataset.mobile==='month'){
-    modal('Escolher mês',field('month','Mês','month',selectedMonth,'required min="1900-01" max="2199-12"'),'Ver mês');
-    handler=d=>{if(!/^(19|20|21)[0-9]{2}-(0[1-9]|1[0-2])$/.test(d.month))throw Error('Use o formato AAAA-MM.');selectedMonth=d.month;dayOpen=false;return true};
+    modal('Escolher mês',field('month','Mês','month',selectedMonth,'required min="1900-01" max="'+maxMonth()+'" '),'Ver mês');
+    handler=d=>{selectedMonth=checkMonth(d.month);dayOpen=false;return true};
   }
   if(b.dataset.tag!==undefined){flow='all';render()}
   if(b.dataset.action==='privacy')b.setAttribute('aria-pressed',document.body.classList.contains('hidden-values'));

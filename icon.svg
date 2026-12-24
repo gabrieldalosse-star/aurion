@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="32" fill="#214f44"/><text x="64" y="91" text-anchor="middle" fill="#e6f1be" font-size="100" font-family="Georgia">a</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Saldoa">
+  <rect width="128" height="128" rx="32" fill="#123e35"/>
+  <path fill="#d5f66c" d="M94 24H56C38 24 26 34 26 49s12 24 30 24h16c8 0 11 3 11 7s-4 7-11 7H41L27 104h45c18 0 30-9 30-25S90 55 72 55H56c-7 0-11-3-11-7s4-7 11-7h24Z"/>
+  <circle cx="96" cy="47" r="9" fill="#fff"/>
+</svg>
