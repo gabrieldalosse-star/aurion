@@ -83,7 +83,7 @@ function referenceEntry(kind,date=chosenDay,id,draft=null,presetTag=sheetTag){
   <label class="e-value">R$<input id="f-amount" name="amount" aria-label="Valor" type="text" inputmode="numeric" autocomplete="off" value="${esc(t.amount)}" placeholder="0,00"></label>
   <div class="e-scroll">
    ${entryButton('kind',bubble(kind)+movementNames[kind]+ei('down'))}
-   <label>${ei('pen')}<input id="f-name" name="name" aria-label="Descrição" maxlength="100" placeholder="descrição" autocomplete="off" value="${esc(t.name)}"></label>
+   <label>${ei('pen')}<input id="f-name" name="name" aria-label="Descrição" maxlength="100" placeholder="descrição (opcional)" aria-required="false" autocomplete="off" value="${esc(t.name)}"></label>
    ${entryButton('date',ei('date')+'data<span></span>'+ei('down'))}
    ${!original?'<div class="e-terms"></div>':''}
    ${entryButton('tags',ei('tag')+'tags'+ei('down')+'<span class="editor-chips"></span>')}

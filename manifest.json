@@ -4,8 +4,8 @@
   "lang": "pt-BR",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f8f9f4",
-  "theme_color": "#123e35",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "saldoa-192.png",

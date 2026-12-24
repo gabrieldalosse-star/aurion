@@ -17,7 +17,66 @@
   new MutationObserver(syncStatus).observe(status,{childList:true});
   syncStatus();
   const originalHorizon=horizonGrid;
+  const compactAmount=new Intl.NumberFormat('en-US',{maximumSignificantDigits:3,useGrouping:false});
+  function shortBalance(cents){
+    const n=Number((Math.abs(cents)/100).toPrecision(3));
+    const [scale,suffix]=n>=1e9?[1e9,'B']:n>=1e6?[1e6,'M']:n>=1000?[1000,'K']:[1,''];
+    return (cents<0?'−':'')+compactAmount.format(n/scale)+suffix;
+  }
   let horizonGuide='';
+  function showGuide(){
+    modal('horizonte de saldos',horizonGuide,'fechar');
+    handler=()=>true;
+  }
+  function dailyControl(){
+    const bar=document.createElement('form');
+    bar.className='daily-adjust';
+    bar.innerHTML=`<label for="day-cost">previsão diária (R$) · amanhã em diante</label>
+      <button type="button" class="options">opções</button>
+      <div><button type="button" aria-label="Diminuir um real">−</button>
+      <input id="day-cost" inputmode="decimal" autocomplete="off" required value="${(state.daily/100).toFixed(2).replace('.',',')}">
+      <button type="button" aria-label="Aumentar um real">+</button>
+      <button type="button" class="undo">cancelar</button><button type="submit">salvar</button></div>
+      ${state.budget?'<small>Ao salvar, a diária manual substitui a mensal. O plano fica guardado em opções.</small>':''}`;
+    $('.heatmap-scroll').before(bar);
+    const input=bar.querySelector('input'),buttons=bar.querySelectorAll(':scope > div > button');
+    const cells=Array.from(document.querySelectorAll('[data-heat]')).filter(c=>c.dataset.heat>today);
+    function preview(){
+      const raw=input.value.trim().replace(',','.');
+      const valid=/^[0-9]{1,9}([.][0-9]{0,2})?$/.test(raw);
+      input.setCustomValidity(valid?'':'Informe um valor diário com até duas casas decimais.');
+      const daily=valid?cents(raw):state.daily;
+      const map=forecastThrough(forecastLimit(),daily);
+      for(const c of cells){
+        const value=map.get(c.dataset.heat);
+        c.dataset.band=balanceBand(value);
+        c.querySelector('b').textContent=shortBalance(value);
+      }
+      return daily;
+    }
+    input.oninput=preview;
+    input.onfocus=()=>input.select();
+    [0,1].forEach(i=>buttons[i].onclick=()=>{
+      const next=Math.min(99999999999,Math.max(0,preview()+(i?100:-100)));
+      input.value=(next/100).toFixed(2).replace('.',',');preview();
+    });
+    buttons[2].onclick=()=>render();
+    bar.querySelector('.options').onclick=()=>{render();showGuide()};
+    bar.onsubmit=e=>{
+      e.preventDefault();
+      const daily=preview();
+      if(!input.reportValidity())return;
+      if(daily!==state.daily){
+        if(state.budget){
+          state.monthlyPlan={...state.budget,daily:state.daily};
+          delete state.budget;
+        }
+        state.daily=daily;
+        if(!save())return;
+      }
+      render();
+    };
+  }
   horizonGrid=function(){
     const source=originalHorizon();
     if(!compact.matches)return source;
@@ -50,11 +109,7 @@
     }
     for(const cell of grid.querySelectorAll('[data-heat]')){
       const value=cell.querySelector('b');
-      const n=Number(cell.dataset.cents)/100, magnitude=Math.abs(n);
-      if(magnitude>=1000){
-        const unit=magnitude>=1e9?[1e9,'B']:magnitude>=1e6?[1e6,'M']:[1000,'K'];
-        value.textContent=Number((n/unit[0]).toFixed(2))+unit[1];
-      }else if(cell.dataset.cents)value.textContent=String(n).replace('.',',');
+      value.textContent=shortBalance(Number(cell.dataset.cents));
       if([0,6].includes(F.parse(cell.dataset.heat).getDay()))cell.classList.add('weekend');
       if(cell.dataset.heat===today)cell.setAttribute('aria-current','date');
     }
@@ -88,7 +143,7 @@
     }
     if(!compact.matches)return;
     if(page==='horizon'){
-      $('.header-actions').innerHTML=`<button data-page="home" aria-label="Saldos">${back}</button><button class="horizon-title" aria-label="Horizonte de saldos, legenda e opções" data-horizon-guide>horizonte de saldos</button><button data-horizon-add aria-label="Adicionar movimentação">${icon('add')}</button>`;
+      $('.header-actions').innerHTML=`<button data-page="home" aria-label="Saldos">${back}</button><button class="horizon-title" aria-label="Horizonte de saldos, ajustar diária e ver opções" data-horizon-guide>horizonte de saldos</button><button data-horizon-add aria-label="Adicionar movimentação">${icon('add')}</button>`;
     }
     const monthButton=$('[data-mobile="month"]');
     if(page==='reports'||page==='tags'){
@@ -123,7 +178,7 @@
       html+=`<div class="m-row ${date===today?'current':''} ${[0,6].includes(F.parse(date).getDay())?'weekend':''}" data-date="${date}">
         <button class="m-date" data-day="${date}" aria-label="Detalhes de ${dateLabel(date)}">${i}</button>
         <div class="flow-cells">${cells}</div>
-        <button data-day="${date}" data-band="${balanceBand(balance)}" class="m-balance ${tone}"><span class="sr-ledger">Saldo em ${dateLabel(date)}</span><span class="money">${balance===undefined?'—':money(balance)}</span></button></div>`;
+        <button data-day="${date}" data-band="${balanceBand(balance)}" class="m-balance ${tone}"><span class="sr-ledger">Saldo em ${dateLabel(date)}</span><span class="money">${money(balance??0)}</span></button></div>`;
     }
     return `<section class="mobile-sheet ${flow==='all'?'show-all':''}">
       ${sheetTag?`<button class="tag-reset" data-tag="">${esc(sheetTag)} · saldos sem filtro ×</button>`:''}
@@ -174,8 +229,11 @@
     const b=e.target.closest('button');
     if(!compact.matches||!b)return;
     if(b.hasAttribute('data-horizon-guide')){
-      modal('horizonte de saldos',horizonGuide,'fechar');
-      handler=()=>true;
+      if(!simulation&&!document.body.classList.contains('hidden-values')){
+        if($('.daily-adjust'))render();else dailyControl();
+        return;
+      }
+      showGuide();
       return;
     }
     if(b.hasAttribute('data-horizon-add'))addPicker(today);

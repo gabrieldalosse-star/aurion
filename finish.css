@@ -1,0 +1,36 @@
+/* Grade de três meses: a data é independente da faixa do saldo. */
+@media (max-width:760px) {
+  html:has(body.reference-ui:not(.dark)) { background:#fff; color-scheme:light }
+  body.reference-ui:not(.dark) { --panel:#fff; --line:#e7e7e7; --ink:#212121; background:#fff }
+  .reference-ui.view-horizon .header-actions .horizon-title::after { display:none; content:none }
+  .reference-ui.view-horizon header { position:relative; z-index:2; box-shadow:0 1px var(--line) }
+  .reference-ui.view-horizon .heatmap-grid h2 { height:42px; border-top:1px solid var(--line); font-weight:700; border-bottom-color:var(--line) }
+  .reference-ui.view-horizon:not(.dark) .horizon-trio,
+  .reference-ui.view-horizon:not(.dark) .heat-cell.weekend span { background:#e9eef0 }
+  .reference-ui.view-horizon:not(.dark) .horizon-trio:first-child section:first-child h2,
+  .reference-ui.view-horizon:not(.dark) .heat-cell[aria-current=date] span { background:#212121; color:#fff }
+  .reference-ui.view-horizon .heat-cell span { font-weight:450 }
+  .reference-ui.view-horizon .heat-cell b { letter-spacing:.015em; font-weight:450 }
+  .reference-ui.view-horizon .heat-cell::after { box-shadow:inset 0 -1px rgb(0 0 0 / 9%), inset -1px 0 rgb(0 0 0 / 8%) }
+  .reference-ui.hidden-values .m-row .money { display:block; width:56px; max-width:100%; height:20px; text-overflow:clip; overflow:hidden; white-space:nowrap }
+  .reference-ui.hidden-values :is(.heat-cell,.m-row) .money::after {
+    content:""; position:absolute; inset:0; margin:auto; width:20px; height:4px;
+    background:radial-gradient(circle at center,var(--muted) 1.55px,transparent 1.85px) 0 50% / 5px 4px repeat-x
+  }
+}
+body.reference-ui.hidden-values .balance-icon i[data-band],
+body.reference-ui.hidden-values #nav .mini-grid i[data-band] { background:var(--tone,transparent) }
+.reference-ui.view-horizon #app:has(>.daily-adjust) .heatmap-scroll{flex:1 1 0}
+.daily-adjust{position:relative;flex:none;padding:8px 14px 10px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px}
+.daily-adjust label{display:block;padding-right:65px;font-weight:600}
+.daily-adjust .options{position:absolute;right:14px;top:7px;text-decoration:underline}
+.daily-adjust div{display:grid;grid-template-columns:40px minmax(0,1fr) 40px auto auto;align-items:center;gap:4px;margin-top:7px}
+.daily-adjust button,.daily-adjust input{min-width:0;padding:0 6px;color:var(--ink);border:none;background:transparent;font:inherit}
+.daily-adjust div>*{height:42px;border-radius:12px}
+.daily-adjust div button:nth-child(-n+3){font-size:22px;background:var(--soft)}
+.daily-adjust input{width:100%;text-align:center;font-size:16px;border:1px solid var(--line)}
+.daily-adjust button[type=submit]{background:var(--ink);color:var(--panel);padding:0 12px;font-weight:650}
+.daily-adjust small{display:block;margin-top:6px;line-height:1.35}
+.heat-cell b{transition:background-color .18s ease}
+@media(prefers-reduced-motion:reduce){.heat-cell b{transition:none}}
+.reference-ui #app .daily-adjust button.options{height:32px;min-height:0;top:0;line-height:normal;padding:0 6px}.daily-adjust div{margin-top:12px}

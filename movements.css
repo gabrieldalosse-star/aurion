@@ -37,12 +37,12 @@
  }
 }
 
-[data-band=green]{--tone:#8ad071}
-[data-band=mint]{--tone:#89fbad}
-[data-band=sand]{--tone:#fae3ab}
-[data-band=rose]{--tone:#f5b3b5}
+[data-band=green]{--tone:#98d67d}
+[data-band=mint]{--tone:#9bfbb9}
+[data-band=sand]{--tone:#fceab8}
+[data-band=rose]{--tone:#f9bebe}
 [data-band=red]{--tone:#f06064}
-[data-band=unknown]{--tone:var(--soft)}
+[data-band=unknown]{--tone:var(--panel)}
 .reference-ui .balance-icon i[data-band],.reference-ui .horizon-legend i[data-band]{background:var(--tone)}
 .reference-ui:not(.dark) #app .m-row .m-balance[data-band],
 .reference-ui:not(.dark) #app .saldo[data-band],
@@ -55,7 +55,7 @@
 .dark [data-band=rose]:not(i){--tone:#623e4d}
 .dark [data-band=red]:not(i){--tone:#692c33}
 .dark #app .m-row .m-balance[data-band],.dark #app .heatmap-grid .heat-cell[data-band] b,.dark #app .saldo[data-band]{background:var(--tone);color:var(--ink)}
-.hidden-values .balance-icon i[data-band]{background:#aaa}
+
 #dialog .horizon-legend{display:grid;gap:14px;color:var(--ink);font-size:15px}
 #dialog .horizon-legend i{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:10px;vertical-align:middle}
 @media(prefers-reduced-motion:no-preference){.balance-icon i{animation:tint .18s ease-out}@keyframes tint{from{opacity:.55}}}
@@ -107,7 +107,7 @@ body:has(.tag-browser) .shell{display:flex;flex-direction:column;height:100dvh;o
  #day-detail .day-entry :is(b,.money){font-size:15px}
 }
 .reference-ui #nav .mini-grid i[data-band]{background:var(--tone)}
-.hidden-values #nav .mini-grid i[data-band]{background:#aaa}
+
 #dialog .mv-screen .mv-saldos{padding:0 24px;font-size:15px;color:var(--muted);border-bottom:1px solid var(--line)}
 #dialog .mv-screen .mv-filter{flex-wrap:wrap}
 #entry-tag-picker .tp-manage{position:relative}
