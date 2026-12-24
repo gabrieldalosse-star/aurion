@@ -1,0 +1,46 @@
+@media screen and (max-width:760px){
+.reference-ui main:has(.calculations){padding:0 0 calc(var(--bottom,72px) + 18px);margin:0;width:100%}
+.reference-ui .calculations,.reference-ui #dialog:has(.metric-view){--inset:clamp(14px,6.16vw,24px);font-size:15px;color:var(--ink)}
+.reference-ui .calculations :is(.calc-heading,h3),#dialog .metric-view h3{display:flex;align-items:center;min-height:57px;border-bottom:1px solid var(--line);padding:0 var(--inset);margin:0;font-size:15px;font-weight:700;color:var(--muted)}
+.reference-ui .calculations h3{padding-top:32px;min-height:89px}
+.reference-ui .calc-heading h1{font-size:15px;font-weight:700;margin:0}
+.reference-ui .calculations .calc-row{position:relative;padding:15px var(--inset);min-height:95px;gap:6px;flex-wrap:wrap}
+.calculations .calc-row>div:last-child{margin-left:auto}
+.reference-ui .calculations .calc-row h2{margin:0 0 4px}
+.reference-ui .calculations .calc-row button{background:none;border:none;line-height:22px;font-family:inherit;font-weight:700;font-size:17px;padding:0;color:inherit;min-height:0}
+.calculations .calc-row button:after{content:"";position:absolute;inset:0}
+.calculations .calc-row:has(button:active){background:var(--soft)}
+.reference-ui .calculations .calc-row b{color:inherit;font-size:17px;font-weight:500;line-height:22px}
+.reference-ui .calculations .calc-row small,.calculations .calc-row>div>div{display:flex;align-items:center;gap:3px;color:var(--muted);font-size:14px;line-height:19px;margin:0}
+.reference-ui .calculations .calc-row small{justify-content:flex-end;margin-top:4px;gap:5px;max-width:38vw}
+.calculations .type-bubble,.metric-view .type-bubble,.estimate-dot{width:16px;height:16px;font-size:10px}
+.estimate-dot{display:inline-grid;place-items:center;color:#d42069;border:2px dotted;border-radius:100%;font:800 10px/1 system-ui}
+.calculations .mini-progress,.metric-view .mini-progress{width:88px;height:16px;border:2px solid #458c45;border-radius:12px;margin:0 3px;padding:2px}
+.calculations .mini-progress i,.metric-view .mini-progress i{background:#81d219;border-radius:8px}
+.reference-ui .calculations .total-category{padding:12px var(--inset);min-height:55px;color:inherit;font-weight:700}
+.calculations .total-category>span:first-child{align-items:center}
+.calculations .total-category>span:last-child{display:none}
+.calculations .ref-note,.calculations [data-action=print]{margin:16px var(--inset)}
+.reference-ui #dialog:has(.metric-view){width:100%;max-width:100%;height:100dvh;max-height:100dvh;inset:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);margin:0;border-radius:0;background:var(--bg)}
+#dialog:has(.metric-view) .dialog-head{position:sticky;top:0;background:var(--bg);display:flex;justify-content:flex-start;align-items:center;gap:6px;padding:0 14px;height:72px;margin:0}
+#dialog:has(.metric-view) .dialog-head h2{font-size:22px;margin:0}
+#dialog:has(.metric-view) .dialog-head button{order:-1;display:grid;place-items:center}
+#dialog:has(.metric-view) .form-actions{display:none}
+#dialog .metric-view button,#dialog:has(.metric-view) .dialog-head button{color:inherit;min-height:44px;min-width:44px;background:none;border:none;padding:0;font-size:24px}
+.metric-year,.metric-month,.saving-labels,.saving-bar{display:flex;align-items:center;justify-content:space-between}
+.metric-year{margin:0 var(--inset) 24px;border:2px solid var(--line);border-radius:32px}
+.metric-view details,.metric-month,.saving-year{border-bottom:1px solid var(--line);padding:22px var(--inset)}
+.metric-view details{border-top:1px solid var(--line);color:var(--muted);line-height:1.5}
+.metric-view summary{cursor:pointer;font-weight:600}
+.metric-month{flex-wrap:wrap;gap:8px;font-size:17px}
+.saving-bar,.saving-labels{width:100%;gap:6px;font-size:14px}
+.saving-labels span:last-child{text-align:right}
+.saving-bar .mini-progress{flex:1}
+.saving-year>b{display:block;font-size:36px;margin:6px 0}
+.saving-year .saving-labels{margin-top:10px}
+.hidden-values :is(.calculations,.metric-view) .mini-progress i{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+#dialog[open]:has(.metric-view){animation:metric-enter .22s ease-out}
+@keyframes metric-enter{from{transform:translateX(100%)}to{transform:translateX(0)}}
+}
+}

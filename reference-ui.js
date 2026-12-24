@@ -16,10 +16,10 @@ function monthlyCount(date,until){
   return months+(F.addMonth(date,months)<=until?1:0);
 }
 function repetitionLabel(t){
-  if(t.repeat!=='monthly')return '';
+  const label={monthly:'mensal',weekly:'semanal',daily:'diária'}[t.repeat];if(!label)return '';
   const start=state.entries.find(x=>x.id===t.id)?.date||t.date;
-  const length=monthlyCount(start,t.until);
-  return ' · mensal '+(t.index+1)+(length?'/'+length:'');
+  const length=F.repeatCount(start,t.repeat,t.until);
+  return ' · '+label+' '+(t.index+1)+(length?'/'+length:'');
 }
 function dayPanel(){let all=F.occurrences(state,chosenDay).filter(t=>t.due===chosenDay);return `<section class="day-panel"><div class="day-head"><button data-ref="day-prev" aria-label="Dia anterior">‹</button><b>${F.parse(chosenDay).toLocaleDateString('pt-BR',{day:'2-digit',month:'long'})}</b><button data-ref="day-next" aria-label="Próximo dia">›</button><button data-ref="close-day" aria-label="Fechar detalhes">×</button></div><div class="daily-tabs">${Object.keys(kinds).map(k=>`<button title="Adicionar ${kinds[k].name}" data-cell="${chosenDay}" data-kind="${k}">${bubble(k)}<small>${kinds[k].name}</small></button>`).join('')}</div>${all.length?all.map(t=>`<div class="day-entry"><div>${bubble(kindOf(t))}<b>${esc(t.label)}</b><span class="money">${money(t.amount)}</span></div><small>${esc(t.category||'sem tag')}${repetitionLabel(t)} · ${t.paid?'concluído':'previsto'}</small><div class="day-entry-actions"><button data-edit="${esc(t.id)}">editar</button><button data-paid="${esc(t.key)}">${t.paid?'marcar pendente':'concluir'}</button><button data-delete="${esc(t.id)}">excluir</button></div></div>`).join(''):`<div class="day-empty"><button data-ref="add" aria-label="Adicionar movimentação">＋</button><p>sem movimentações por aqui.<br>toque no + para adicionar</p></div>`}<div class="day-note">Previsão diária adicional: <b class="money">${money(chosenDay>=today?state.daily:0)}</b><button data-action="forecast">editar previsão</button></div></section>`}
 function saldos(){let all=sheetData(),end=F.addMonth(selectedMonth+'-01',sheetMonths),balances=forecastThrough(end);return `<div class="sheet-toolbar"><span>${state.demo?'<span class="demo-dot"></span> demonstração · valores fictícios':'meu planejamento'}</span><div><button data-page="diary">movimentações</button><button data-action="simulate">simular compra</button><button data-ref="period">${sheetMonths} meses ⌄</button></div></div><div class="sheet-workspace ${dayOpen?'with-day':''}"><div class="sheet-scroll">${Array.from({length:sheetMonths},(_,i)=>monthSheet(F.addMonth(selectedMonth+'-01',i).slice(0,7),all,balances)).join('')}</div>${dayOpen?dayPanel():''}</div><div class="sheet-bottom"><span>${sheetTag?'tag: '+esc(sheetTag)+' · ':''}saldo inicial <b class="money">${money(state.accounts.reduce((s,a)=>s+a.balance,0))}</b> em ${dateLabel(state.start)}</span><span>previsão diária <b class="money">${money(state.daily)}</b> <button data-action="forecast">✎</button></span><button data-action="export-csv">exportar</button></div>`}
@@ -30,160 +30,6 @@ function menuPage(){return `<section class="menu-page"><h1>menu</h1><div class="
 render=function(){nav();document.body.classList.add('reference-ui');$('#app').innerHTML=({home:saldos,horizon:horizonGrid,reports:referenceTotals,tags:tagPage,settings:menuPage,cards,goals,diary}[page]||saldos)();document.body.classList.toggle('sheet-page',page==='home');};
 const oldEntry=entry;
 entry=function(id,sim=false){if(sim){oldEntry(id,true);return}let t=state.entries.find(t=>t.id===id);if(t)referenceEntry(kindOf(t),t.date,id);else addPicker()};
-// One form for all types. Only the final confirmation changes the ledger.
-const movementNames={income:'entrada',expense:'saída',daily:'diário',saving:'economia',card:'compra no cartão'};
-const movementHints={income:'Dinheiro que você recebe',expense:'Contas e pagamentos',daily:'Gastos do dia a dia',saving:'Dinheiro que você separa',card:'À vista ou parcelada'};
-function addPicker(date=dayOpen?chosenDay:selectedMonth===month?today:selectedMonth+'-01',draft=null){
-  const dialog=$('#dialog');
-  modal('adicionar movimentação',`<div class="add-types">${Object.keys(kinds).map(k=>`
-    <button type="button" data-cell="${date}" data-kind="${k}">${bubble(k)}
-     <span>${kinds[k].name}<small>${movementHints[k]}</small></span>
-     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-    </button>`).join('')}</div>`);
-  handler=()=>false;
-  $('#modal-form .form-actions').hidden=true;
-  dialog.setAttribute('aria-label','Adicionar movimentação');
-  $('.add-types').addEventListener('click',e=>{
-    const button=e.target.closest('[data-kind]');
-    if(!button)return;
-    e.stopPropagation();
-    referenceEntry(button.dataset.kind,date,undefined,draft);
-  });
-}
-function referenceEntry(kind,date=chosenDay,id,draft=null){
-  const original=state.entries.find(x=>x.id===id);
-  if(id&&!original){toast('Movimentação indisponível.');return}
-  const t=original||draft||{name:'',amount:'',date,repeat:'once',count:2,account:state.accounts[0].id,category:sheetTag||'',until:''};
-  if(kind==='card'&&!state.cards.length){
-    card();
-    const storeCard=handler;
-    handler=d=>{
-      if(!storeCard(d))return false;
-      referenceEntry(kind,date,id,draft);
-      return false;
-    };
-    toast('Cadastre o cartão para continuar com a compra.');
-    return;
-  }
-  const moneyValue=original?(t.amount/100).toFixed(2).replace('.',','):t.amount;
-  const tags=[...new Set(state.entries.slice().reverse().flatMap(entryTags).filter(Boolean))];
-  const title=`${id?'editar':'adicionar'} ${movementNames[kind]}`;
-  const modes=[['once','Uma vez'],['monthly','Mensal'],['installments','Parcelado']];
-  const cycles=t.repeat==='monthly'?monthlyCount(t.date,t.until):0;
-  const exact=cycles>0&&cycles<=1200&&F.addMonth(t.date,cycles-1)===t.until;
-  const schedule=t.schedule||(exact?'times':t.until?'date':'open');
-  const inputAmount=field('amount','Valor','text',moneyValue,'required inputmode="decimal" maxlength="18" placeholder="0,00" autocomplete="off"');
-  modal(esc(title),`<section class="movement" style="--kind:${kinds[kind].color}">
-    <div class="cashbox">${bubble(kind)}<span>R$</span>${inputAmount}</div>
-    ${field('name','Descrição','text',t.name,'required maxlength="100" placeholder="Ex.: '+({income:'salário',expense:'aluguel',daily:'almoço',saving:'viagem',card:'supermercado'})[kind]+'" autocomplete="off"')}
-    <div class="movement-pair">
-      ${field('date',kind==='card'?'Data da compra':'Data','date',t.date,'required')}
-      ${select('account','Conta',state.accounts.map(a=>[a.id,a.name]),t.account)}
-    </div>
-    ${kind==='card'?select('card','Cartão',state.cards.map(c=>[c.id,c.name]),t.card||state.cards[0].id):''}
-    <div class="mode-switch" role="group" aria-label="Repetição">${modes.map(([value,label])=>`<button type="button" data-mode="${value}">${label}</button>`).join('')}</div>
-    <div hidden>${select('repeat','Repetição',modes,t.repeat)}</div>
-    <div class="movement-pair limits">
-      ${select('schedule','Repetir mensalmente',[['open','Sem fim'],['times','Por quantidade'],['date','Até uma data']],schedule)}
-      ${field('times','Repetições','number',t.times||(exact?cycles:2),'min="1" max="1200" required inputmode="numeric"')}
-      ${field('until','Último dia','date',t.until,'required')}
-      ${field('count','Número de parcelas','number',t.repeat==='installments'?t.count:2,'min="1" max="360" required inputmode="numeric"')}
-    </div>
-    <div class="terms-preview" aria-live="polite"></div>
-    ${field('category','Tags · separe por vírgula','text',t.category,'maxlength="240" placeholder="Ex.: Casa, Mercado" autocomplete="off"')}
-    <div class="tag-choices"></div>
-    ${id&&original.repeat!=='once'?'<p class="ref-note">A edição vale para toda a série, inclusive lançamentos anteriores. As confirmações seguem a ordem das repetições.</p>':''}
-    </section>`,id?'salvar alterações':title);
-  const dialog=$('#dialog'),form=$('#modal-form'),mode=$('#f-repeat'),duration=$('#f-schedule');
-  dialog.setAttribute('aria-label',title);
-  const values=()=>Object.fromEntries(new FormData(form));
-  const tag=$('#f-category');
-  function suggestions(){
-    const query=tag.value.split(',').pop().trim().toLocaleLowerCase('pt-BR');
-    $('.tag-choices').innerHTML=tags.filter(x=>x.toLocaleLowerCase('pt-BR').includes(query)&&!entryTags({category:tag.value}).includes(x))
-      .slice(0,8).map(x=>`<button type="button" data-suggestion="${esc(x)}">${esc(x)}</button>`).join('');
-  }
-  if(!id){
-    const back=document.createElement('button');
-    back.type='button';back.className='entry-back';back.setAttribute('aria-label','Voltar aos tipos');
-    back.textContent='‹';
-    back.onclick=()=>{const current=values();addPicker(current.date||date,current)};
-    $('#dialog .dialog-head').prepend(back);
-  }
-  function visibility(){
-    const monthly=mode.value==='monthly';
-    for(const [name,visible] of Object.entries({count:mode.value==='installments',schedule:monthly,times:monthly&&duration.value==='times',until:monthly&&duration.value==='date'})){
-      const input=$('#f-'+name);
-      input.disabled=!visible;
-      input.parentElement.hidden=!visible;
-    }
-    form.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===mode.value)));
-  }
-  function preview(){
-    const d=values(),hint=$('.terms-preview');
-    const text={once:'',monthly:'Informe o valor de cada mês.',installments:'Informe o valor total da compra.'};
-    hint.textContent=text[d.repeat];
-    if(!d.amount)return;
-    try{
-      const terms=entryTerms(d);
-      const item={...terms,repeat:'once',count:1,date:d.date,id:'preview',name:'',card:d.card||''};
-      const end=d.date;
-      const entries=F.occurrences({...state,entries:[item],paid:[]},end);
-      const first=entries[0];
-      if(!first)return;
-      let note='';
-      if(d.repeat==='monthly'){
-        note=d.schedule==='times'?`${d.times} × ${money(terms.amount)} · total ${money(terms.amount*Number(d.times))}`:`${money(terms.amount)} por mês`;
-        if(terms.until)note+=' até '+terms.until.split('-').reverse().join('/');
-      }
-      if(d.repeat==='installments'){
-        const extra=terms.amount%terms.count,firstPart=Math.ceil(terms.amount/terms.count);
-        note=extra?`${extra} × ${money(firstPart)} + ${terms.count-extra} × ${money(firstPart-1)}`:`${terms.count} × ${money(firstPart)}`;
-        note+=' · total '+money(terms.amount);
-      }
-      if(d.card)note+=(note?' · ':'')+'Primeiro vencimento em '+first.due.split('-').reverse().join('/');
-      hint.textContent=note;
-    }catch(error){hint.textContent=error.message}
-  }
-  form.addEventListener('click',e=>{
-    const button=e.target.closest('button');if(!button)return;
-    if(button.dataset.mode){
-      mode.value=button.dataset.mode;
-      visibility();preview();
-    }
-    if(button.dataset.suggestion){
-      const parts=tag.value.split(',');
-      if(parts.at(-1).trim()&&!tags.includes(parts.at(-1).trim()))parts.pop();
-      tag.value=entryTags({category:[...parts,button.dataset.suggestion].join(',')}).join(', ')+', ';
-      tag.focus();
-      suggestions();
-    }
-  });
-  form.addEventListener('change',()=>{visibility();preview()});
-  form.addEventListener('input',e=>{
-    $('#form-message')?.remove();
-    if(e.target===tag)suggestions();
-    else preview();
-  });
-  visibility();suggestions();preview();
-  if(!id)$('#f-amount').focus();
-  handler=d=>{
-    if(!d.name.trim())throw Error('Informe a descrição.');
-    const v={id:id||uid(),name:d.name.trim(),...entryTerms(d),date:d.date,type:kind==='income'?'income':'expense',kind:kind==='card'?'expense':kind,account:d.account,card:kind==='card'?d.card:'',category:entryTags(d).join(', ')};
-    if(original&&JSON.stringify(state.entries.find(x=>x.id===id))!==JSON.stringify(original))throw Error('O lançamento mudou. Feche e abra novamente para conferir.');
-    const entries=id?state.entries.map(x=>x.id===id?v:x):[...state.entries,v];
-    if(!validBackup({...state,entries}))throw Error('Confira a data, a conta, o cartão e o limite de lançamentos.');
-    state.entries=entries;
-    if(!save())return false;
-    if(!id&&page==='home'&&compact.matches&&!dayOpen){
-      const due=v.card?F.occurrences({...state,entries:[v]},v.date)[0]?.due:v.date;
-      if(due){selectedMonth=due.slice(0,7);chosenDay=due;if(flow!=='all')flow=kind;if(sheetTag&&!entryTags(v).includes(sheetTag))sheetTag='';
-        requestAnimationFrame(()=>{if(page==='home')centerDay(due)});
-      }
-    }
-    return true;
-  };
-}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.cell){referenceEntry(d.kind,d.cell);return}if(d.day){chosenDay=d.day;dayOpen=true;render();return}if(d.heat){chosenDay=d.heat;selectedMonth=d.heat.slice(0,7);dayOpen=true;page='home';render();return}if(d.tag!==undefined){dayOpen=false;sheetTag=d.tag;page='home';render();return}if(d.totalKind){let es=monthEntries().filter(t=>kindOf(t)===d.totalKind);modal(kinds[d.totalKind].plural,rows(es,1000),'fechar');handler=()=>true;return}switch(d.ref){case'add':addPicker();break;case'today':selectedMonth=month;chosenDay=today;dayOpen=true;page='home';render();$('.sheet-scroll')?.querySelector(`[data-date="${today}"]`)?.scrollIntoView({block:'center',inline:'start'});break;case'close-day':dayOpen=false;render();break;case'day-prev':case'day-next':{let dt=F.parse(chosenDay);dt.setDate(dt.getDate()+(d.ref==='day-next'?1:-1));chosenDay=F.iso(dt);selectedMonth=chosenDay.slice(0,7);render();break}case'year-prev':case'year-next':selectedMonth=F.addMonth(selectedMonth+'-01',d.ref==='year-next'?12:-12).slice(0,7);render();break;case'collapse':document.body.classList.toggle('compact-nav');break;case'period':modal('período',field('month','mês inicial','month',selectedMonth,'required')+select('count','meses na grade',[['1','1 mês'],['3','3 meses'],['6','6 meses'],['12','12 meses']],String(sheetMonths)));handler=d=>{selectedMonth=d.month;sheetMonths=+d.count;return true};break;}});
 
 
@@ -198,7 +44,7 @@ function tagPage(){
     <p>Volume por tag no mês. Um lançamento pode aparecer em várias tags.</p>
     <input type="search" id="tag-search" aria-label="Filtrar tags" placeholder="Filtrar tags">
     <div class="tags-list">${[...new Set(state.entries.flatMap(entryTags))].sort().map((tag,i)=>
-      `<button data-tag="${esc(tag)}"><span style="background:${Object.values(kinds)[i%5].color}"></span>${esc(tag)}<small class="money">${money(totals.get(tag)||0)}</small><b>›</b></button>`).join('')||'<p>Adicione tags ao registrar uma movimentação.</p>'}</div>
+      `<button data-tag="${esc(tag)}"><span style="background:${state.tagColors?.find(c=>c.name===tag)?.color||Object.values(kinds)[i%5].color}"></span>${esc(tag)}<small class="money">${money(totals.get(tag)||0)}</small><b>›</b></button>`).join('')||'<p>Adicione tags ao registrar uma movimentação.</p>'}</div>
     <button data-tag="">Ver todos os saldos</button></section>`;
 }
 document.addEventListener('input',e=>{
