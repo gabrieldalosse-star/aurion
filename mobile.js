@@ -43,7 +43,7 @@ function mobileSheet(){
   for(let i=1;i<=days;i++){
     const date=selectedMonth+'-'+String(i).padStart(2,'0'), balance=balances.get(date);
 const cells=(flow==='all'?Object.keys(kinds):[flow]).map(k=>{
-      const val=(amounts.get(date+k)||0)+(k==='daily'&&date>=today&&!sheetTag?state.daily:0);
+      const val=(amounts.get(date+k)||0)+(k==='daily'&&!sheetTag?F.dailyEstimate(date,today,state.daily):0);
       total+=val;
       return `<button data-cell="${date}" data-kind="${k}" ${date<state.start?'disabled':''} aria-label="Adicionar ${kinds[k].name} em ${dateLabel(date)}">${bubble(k)}<span class="money">${val?figures(val):'—'}</span></button>`;
     }).join('');

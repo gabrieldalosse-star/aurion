@@ -85,8 +85,9 @@ function referenceEntry(kind,date=chosenDay,id,draft=null,presetTag=sheetTag){
    ${entryButton('kind',bubble(kind)+movementNames[kind]+ei('down'))}
    <label>${ei('pen')}<input id="f-name" name="name" aria-label="Descrição" maxlength="100" placeholder="descrição" autocomplete="off" value="${esc(t.name)}"></label>
    ${entryButton('date',ei('date')+'data<span></span>'+ei('down'))}
-   <div class="e-terms"></div>
-   ${entryButton('tags',ei('tag')+'tags<span></span>'+ei('down'))}
+   ${!original?'<div class="e-terms"></div>':''}
+   ${entryButton('tags',ei('tag')+'tags'+ei('down')+'<span class="editor-chips"></span>')}
+   ${original?'<details class="entry-recurrence"><summary>repetição <span></span></summary><div class="e-terms"></div></details>':''}
    <label ${state.accounts.length===1?'hidden':''}>${ei('account')}conta<select name="account">${options(state.accounts,t.account)}</select></label>
    ${kind==='card'?`<label>${ei('account')}cartão<select name="card">${options(state.cards,t.card)}</select></label>`:''}
    <div class="e-note"></div>
@@ -115,6 +116,7 @@ function referenceEntry(kind,date=chosenDay,id,draft=null,presetTag=sheetTag){
   form.querySelector('[data-editor=tags] span').innerHTML=tagChips(t,t.colors);
   const once=t.repeat==='once',split=t.repeat==='installments';
   const label=once?'não repete':(split?'':'repete ')+editorModes[t.repeat];
+  if(original)form.querySelector('.entry-recurrence summary span').textContent=once?'não repete':editorModes[t.repeat];
   const n=split?t.count:t.times;
   $('.e-terms').innerHTML=`<div>${entryButton('repeat',ei('repeat')+label+ei('down'))}${once?'':entryButton('clear',ei('close'),'Não repetir')}</div>
    ${once||split?'':entryButton('limit',ei('end')+editorLimits[t.schedule]+ei('down'))}

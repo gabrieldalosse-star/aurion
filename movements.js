@@ -25,7 +25,7 @@
       ${chips?'<span class="mv-tags">'+chips+'</span>':''}
     </button>`;
    }).join('');
-   const days=F.repeatCount(cursor+'-01'>today?cursor+'-01':today,'daily',lastOfMonth(cursor));
+   const days=forecastDays(cursor);
    const projected=origin&&[0,2].includes(origin.metric)&&selected.has('daily')&&state.daily&&days;
    const note=projected?`<div class="mv-prediction">previsão de diário × ${days}<span class="money">${money(state.daily*days)}</span></div>`:'';
    modal('movimentações de '+monthText,`<section class="mv-screen">
@@ -36,8 +36,11 @@
      <button type="button" data-mv="next" aria-label="Próximo mês" ${cursor>=maxMonth()?'disabled':''}>${ei('next')}</button></div>
      <button type="button" data-mv="new" aria-label="Adicionar movimentação">${ei('plus')}</button>
     </div>
-    <button type="button" class="mv-filter" data-mv="filter" aria-expanded="false" aria-label="Filtrar movimentações. ${[...selected].map(label).join(', ')}">filtro: ${tag?tagChips({category:tag}):''}${[...selected].map(bubble).join('')}${ei('down')}</button>
-    ${tag?`<button type="button" class="mv-saldos" data-mv="saldos">ver nos saldos →</button>`:''}<div class="mv-types" hidden>${all.map(k=>`<label>${bubble(k)}${label(k)}<input type="checkbox" value="${k}" ${selected.has(k)?'checked':''}></label>`).join('')}
+    ${tag?`<div class="mv-tag-band" style="background:${tagColorFor(tag)}">
+      <button type="button" data-mv="filter" aria-label="Filtrar por tipo" aria-expanded="false" class="mv-filter">${esc(tag)}</button>
+      <button type="button" data-mv="tag-edit" aria-label="Editar tag">${ei('pen')}</button></div>`:`
+    <button type="button" class="mv-filter" data-mv="filter" aria-expanded="false" aria-label="Filtrar movimentações. ${[...selected].map(label).join(', ')}">filtro: ${[...selected].map(bubble).join('')}${ei('down')}</button>`}
+    <div class="mv-types" hidden>${tag?`<button type="button" class="mv-saldos" data-mv="saldos">ver nos saldos →</button>`:''}${all.map(k=>`<label>${bubble(k)}${label(k)}<input type="checkbox" value="${k}" ${selected.has(k)?'checked':''}></label>`).join('')}
      <button type="button" data-mv="apply">aplicar</button>
     </div>
     <div class="mv-list">${rows||'<p>sem movimentações por aqui.<br>toque no + para adicionar.</p>'}${note}</div></section>`);
@@ -45,11 +48,15 @@
    const screen=dialog.querySelector('.mv-screen'),list=screen.querySelector('.mv-list');
    const filters=screen.querySelector('.mv-types'),filter=screen.querySelector('.mv-filter');
    list.scrollTop=offset;
-   screen.onchange=()=>{filters.querySelector('button').disabled=!filters.querySelector(':checked')};
+   screen.onchange=()=>{filters.querySelector('[data-mv=apply]').disabled=!filters.querySelector(':checked')};
    screen.onclick=e=>{
     const button=e.target.closest('button');
     if(!button)return;
     const action=button.dataset.mv;
+    if(action==='tag-edit'){
+      manageTags(tag,updated=>{tag=updated;offset=list.scrollTop;draw()});
+      return;
+    }
     if(action==='saldos'){
       sheetTag=tag;selectedMonth=cursor;dayOpen=false;page='home';flow='all';dialog.close();render();return;
     }
@@ -130,8 +137,9 @@ function inspectMovement(t){
    <button type="button" aria-label="Apagar movimentação" data-erase>${remove}</button>
    <button type="button" aria-label="Editar movimentação" data-alter>${ei('pen')}</button></div>
    <div class="inspect-body"><strong>${bubble(k)}${movementNames[k]}</strong>
-   <h2>${esc(t.name)}</h2><span class="money">${money(t.amount)}</span><p>${dateText} ${repeatCaption(t)}</p>
-   ${t.category?'<div class="row-chips">'+tagChips(t)+'</div>':''}
+   <h2>${esc(t.name)}</h2><span class="money">${money(t.amount)}</span><p>${dateText.replace(/^0/,'')}</p>
+   ${repeatCaption(t)?`<div class="inspect-info"><b>repete</b><p>${ei('end')}${repeatCaption(t)}</p></div>`:''}
+   ${t.category?'<div class="inspect-info"><b>tags</b><div class="row-chips">'+tagChips(t)+'</div></div>':''}
    ${created&&Number.isFinite(created.getTime())?'<small>criado em '+created.toLocaleDateString('pt-BR')+' às '+created.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</small>':''}
    ${t.due<=today?`<button type="button" data-toggle-paid>${t.paid?'marcar pendente':'concluir movimentação'}</button>`:''}</div>
   </section>`);

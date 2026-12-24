@@ -30,9 +30,7 @@
     });
     const note=section.querySelector('.ref-note');
     section.querySelectorAll('[data-annual],[data-action="forecast"]').forEach(b=>section.insertBefore(b,note));
-    const first=selectedMonth+'-01';
-    const next=F.addMonth(first,1);
-    const days=F.repeatCount(first>today?first:today,'daily',F.repeatDate(next,'daily',-1));
+    const days=forecastDays(selectedMonth);
     section.querySelector('[data-action="forecast"]').insertAdjacentHTML('beforebegin',
       '<h3>previsão de diários do mês</h3><button class="total-category" data-action="forecast"><span>'+estimate+' previsão de diário × '+days+'</span><b class="money">'+money(days*state.daily)+'</b><span>›</span></button>');
     note.textContent=note.textContent.replace('o resultado','a performance');
@@ -44,8 +42,7 @@
     const months=Array.from({length:year===maxYear()?Number(maxMonth().slice(5)):12},(_,index)=>{
       const key=year+'-'+String(index+1).padStart(2,'0');
       const days=new Date(year,index+1,0).getDate();
-      let forecast=0;
-      for(let d=1;d<=days;d++)if(key+'-'+String(d).padStart(2,'0')>=today)forecast+=state.daily;
+      const forecast=forecastDays(key)*state.daily;
       return {key,days,forecast,income:0,expense:0,daily:0,saving:0,card:0};
     });
     for(const entry of F.occurrences(state,cappedDate(year+'-12-31'))){

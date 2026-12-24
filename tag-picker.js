@@ -9,13 +9,13 @@ function tagColorFor(name,colors=state.tagColors||[]){
 function tagChips(t,colors=state.tagColors||[]){
   return entryTags(t).map(n=>`<span class="tp-chip" style="background-color:${tagColorFor(n,colors)}">${esc(n)}</span>`).join('');
 }
-function manageTags(target=false){
-  showTagPanel([],state.tagColors||[],null,target);
+function manageTags(target=false,afterSave){
+  showTagPanel([],state.tagColors||[],null,target,afterSave);
 }
 function pickEntryTags(selected,colors,done){
   showTagPanel(selected,colors,done);
 }
-function showTagPanel(selected,colors,done,target=false){
+function showTagPanel(selected,colors,done,target=false,afterSave){
   if(document.querySelector('#entry-tag-picker[open]'))return;
   const managing=!done, original=state;
 
@@ -142,7 +142,7 @@ function showTagPanel(selected,colors,done,target=false){
           close();return;
         }
         if(previous&&sheetTag===previous)sheetTag=n;
-        close();render();return;
+        close();render();afterSave?.(n);return;
       }
       else{catalog.set(n,color);chosen.add(n);query='';list();return}
       name.focus();

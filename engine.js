@@ -56,6 +56,8 @@ function balance(state,day,actual=false,reference=iso(new Date())){
   .filter(t=>t.due>=state.start&&t.due<=cutoff&&(!actual||t.paid))
   .reduce((s,t)=>s+(t.type==='income'?t.amount:-t.amount),0);
 }
+// An estimate expires when its local calendar day starts. Recorded items remain.
+function dailyEstimate(day,reference,amount){return day>reference?amount:0}
 function horizon(state,start,months=6,daily=0,extra=[],reference=iso(new Date())){
  const limit=forecastEnd(reference);
  if(start>limit||!Number.isInteger(Number(months))||months<0||iso(parse(start))!==start)return [];
@@ -69,11 +71,11 @@ function horizon(state,start,months=6,daily=0,extra=[],reference=iso(new Date())
   net.set(t.due,(net.get(t.due)||0)+(t.type==='income'?t.amount:-t.amount));
  }
  for(let day=iso(date);day<=end;day=iso(date)){
-  value+=(net.get(day)||0)-daily;
+  value+=(net.get(day)||0)-dailyEstimate(day,reference,daily);
   points.push({date:day,value});
   date.setDate(date.getDate()+1);
  }
  return points;
 }
-const api={iso,parse,addMonth,repeatDate,repeatCount,occurrences,forecastEnd,balance,horizon};if(typeof module!=='undefined')module.exports=api;else root.Finance=api;
+const api={iso,parse,addMonth,repeatDate,repeatCount,occurrences,forecastEnd,balance,dailyEstimate,horizon};if(typeof module!=='undefined')module.exports=api;else root.Finance=api;
 })(typeof window==='undefined'?globalThis:window);

@@ -120,3 +120,36 @@ body:has(.tag-browser) .shell{display:flex;flex-direction:column;height:100dvh;o
 #entry-tag-picker .tp-removal button:first-of-type{color:#eb3838;border:1px solid;margin-top:24px}
 #dialog .erase-confirm::backdrop{background:#0009;backdrop-filter:none}
 #dialog .inspect-body h2{text-transform:none}
+
+#dialog .inspect-info{margin-top:32px}
+#dialog .inspect-info p{display:flex;align-items:center;gap:5px;margin-top:4px}
+#dialog .inspect-info svg{width:20px;height:20px}
+#dialog .inspect-info .row-chips{margin-top:6px}
+#dialog .mv-tag-band{display:flex;align-items:center;min-height:57px;flex:none;padding:0 14px 0 24px;color:#1c1c1c}
+#dialog .mv-tag-band .mv-filter{flex:1;min-width:0;overflow-wrap:anywhere;border:0;font-size:17px;color:inherit;padding:8px 0;font-weight:700}
+#dialog .mv-tag-band [data-mv=tag-edit]{flex:none;width:44px;height:44px;display:grid;place-items:center}
+#dialog .mv-types .mv-saldos{background:var(--soft);color:var(--ink);text-align:center}
+#entry-tag-picker .tp-list input[type=checkbox]:checked{background:#ff540b;border-color:#ff540b}
+#dialog .e-scroll button[data-editor=tags]{flex-wrap:wrap;align-content:center}
+#dialog .e-scroll button[data-editor=tags] .editor-chips:empty{display:none}
+#dialog .e-scroll button[data-editor=tags]:has(.tp-chip){padding-block:20px;row-gap:12px}
+#dialog .e-scroll button[data-editor=tags] .editor-chips:has(.tp-chip){display:flex;gap:5px;flex-wrap:wrap;flex-basis:100%;text-align:left}
+#dialog .e-scroll button[data-editor=tags] .editor-chips span.tp-chip{font:650 13px/16px system-ui;padding:4px 8px;margin:0}
+#dialog .e-scroll button[data-editor=tags] .ei-down{margin-left:auto}
+@media(max-width:760px){
+ #day-detail .day-panel .daily-info{
+  display:flex;flex-direction:column;gap:8px;border:0;border-bottom:1px solid var(--line);border-radius:0;
+  background:transparent;color:var(--ink);font:400 15px/22px -apple-system,BlinkMacSystemFont,"DM Sans",system-ui,sans-serif;
+  margin:0 -24px;padding:24px 24px 21px;text-align:left
+ }
+ #day-detail .daily-info:active{background:var(--soft)}
+ #day-detail .daily-info-title{display:flex;align-items:center;gap:8px;font-size:17px;line-height:24px;flex-wrap:wrap;margin-bottom:11px}
+ #day-detail .daily-info-title .money{margin-left:auto;font-weight:500}
+ #day-detail .daily-info-title svg{width:16px;height:16px;stroke:#d42069;fill:none;stroke-width:1.8;stroke-linecap:round}
+ #day-detail .daily-tip{color:var(--muted);position:relative;padding-left:24px}
+ #day-detail .daily-tip::before{content:'';position:absolute;top:6px;left:3px;width:10px;height:5px;border:solid currentColor;border-width:0 0 1.7px 1.7px;transform:rotate(-45deg)}
+ #day-detail .day-panel:has(.daily-info) .day-empty{padding-top:48px}
+}
+#dialog .entry-recurrence summary{padding:14px 24px;cursor:pointer;border-bottom:1px solid var(--rule);font-weight:650;font-size:15px}
+#dialog .entry-recurrence summary span{float:right;font-weight:400;color:var(--hint)}
+@media(max-width:360px){#dialog .entry-recurrence summary{padding-inline:16px}}

@@ -116,7 +116,7 @@
     for(let i=1;i<=days;i++){
       const date=selectedMonth+'-'+String(i).padStart(2,'0'), balance=balances.get(date);
       const cells=(flow==='all'?types:[flow]).map(k=>{
-        const amount=(amounts.get(date+k)||0)+(k==='daily'&&date>=today&&!sheetTag?state.daily:0);
+        const amount=(amounts.get(date+k)||0)+(k==='daily'&&!sheetTag?F.dailyEstimate(date,today,state.daily):0);
         return `<button data-day="${date}" data-kind="${k}" class="${amount?'':'is-zero'}"><span class="sr-ledger">${label(k)}, ${dateLabel(date)}</span>${bubble(k)}<span class="money">${money(amount)}</span></button>`;
       }).join('');
       const tone=balance===undefined?'inactive':balance<0?'negative':balance<state.reserve?'warning':'safe';
@@ -138,6 +138,14 @@
       <div class="day-head"><button data-ref="close-day" aria-label="Fechar detalhes">${back}</button>
         <div class="month-switch"><button data-ref="day-prev" aria-label="Dia anterior">${arrow(-1)}</button><b>${shortDate(chosenDay)}</b><button data-ref="day-next" aria-label="Próximo dia">${arrow(1)}</button></div>${plus}</div>
       <div class="day-filter">${filter(dayFlow,'day-flow')}</div>
+      ${(dayFlow==='daily'||dayFlow==='all')&&!sheetTag&&F.dailyEstimate(chosenDay,today,state.daily)?`
+        <button type="button" class="daily-info" data-action="forecast">
+          <span class="daily-info-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 0 1 0 14M6 4.5h2a3.5 3.5 0 1 1 0 7H6z"/><path d="M8 15a7 7 0 0 1 0-14" stroke-dasharray=".1 3.5"/></svg>
+          <b>previsão de diário</b><span class="money">${money(state.daily)}</span></span>
+          <span class="daily-tip">este valor é uma previsão do diário já cadastrado por você.</span>
+          <span class="daily-tip">ele zera automaticamente todos os dias à meia-noite.</span>
+          <span class="daily-tip">para editar o valor, toque aqui para alterar a previsão mensal.</span>
+        </button>`:''}
       ${all.length?all.map(t=>`<div class="day-entry">
        <button type="button" data-inspect="${esc(t.key)}">
         <b>${bubble(kindOf(t))}${esc(t.name)}</b><span class="money">${money(t.amount)}</span>
@@ -145,7 +153,6 @@
         ${t.category?'<span class="row-chips">'+tagChips(t)+'</span>':''}
        </button></div>`).join(''):
         `<div class="day-empty">${plus}<p>sem movimentações por aqui.<br>toque no + para adicionar.</p></div>`}
-      ${(dayFlow==='daily'||dayFlow==='all')&&!sheetTag&&chosenDay>=today&&state.daily?`<div class="day-note">Previsão adicional <b class="money">${money(state.daily)}</b><button data-action="forecast">editar previsão</button></div>`:''}
     </section>`;
   };
   detail.setAttribute('aria-label','Movimentações do dia');
